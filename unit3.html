@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit III: CPU Scheduling and Deadlocks</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="unit1.html">Unit I</a></li>
+                    <li><a href="unit2.html">Unit II</a></li>
+                    <li><a href="unit3.html" class="active">Unit III</a></li>
+                    <li><a href="unit4.html">Unit IV</a></li>
+                    <li><a href="unit5.html">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">CPU Scheduling</div>
+                <ul>
+                    <li><a href="#concepts">Scheduling Concepts</a></li>
+                    <li><a href="#criteria">Scheduling Criteria</a></li>
+                    <li><a href="#process-states">Process States</a></li>
+                    <li><a href="#schedulers">Schedulers</a></li>
+                    <li><a href="#dispatcher">Dispatcher</a></li>
+                    <li><a href="#context-switch">Context Switch</a></li>
+                    <li><a href="#pcb">Process Control Block</a></li>
+                    <li><a href="#threads">Threads</a></li>
+                    <li><a href="#algorithms">Scheduling Algorithms</a></li>
+                    <li class="sub-item"><a href="#fcfs">FCFS</a></li>
+                    <li class="sub-item"><a href="#sjf">SJF / SRTF</a></li>
+                    <li class="sub-item"><a href="#priority">Priority</a></li>
+                    <li class="sub-item"><a href="#round-robin">Round Robin</a></li>
+                    <li class="sub-item"><a href="#multilevel">Multilevel Queue</a></li>
+                    <li class="sub-item"><a href="#mlfq">MLFQ</a></li>
+                    <li><a href="#scheduling-examples">Worked Examples</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Deadlocks</div>
+                <ul>
+                    <li><a href="#deadlock-intro">Deadlock Introduction</a></li>
+                    <li><a href="#rag">Resource Allocation Graph</a></li>
+                    <li><a href="#deadlock-conditions">Conditions</a></li>
+                    <li><a href="#deadlock-prevention">Prevention</a></li>
+                    <li><a href="#deadlock-avoidance">Avoidance</a></li>
+                    <li><a href="#bankers">Banker's Algorithm</a></li>
+                    <li><a href="#bankers-examples">Banker's Examples</a></li>
+                    <li><a href="#deadlock-detection">Detection</a></li>
+                    <li><a href="#deadlock-recovery">Recovery</a></li>
+                    <li><a href="#deadlock-examples">Deadlock Examples</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <ul>
+                    <li><a href="#summary">Unit Summary</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Unit III: CPU Scheduling and Deadlocks</h1>
+
+            <!-- CPU SCHEDULING SECTION -->
+            <section id="concepts">
+                <h2>Scheduling Concepts</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>CPU Scheduling</strong> is the process of determining which process in the ready queue gets the CPU next. The scheduler selects from among the processes in memory that are ready to execute.</p>
+                </div>
+
+                <h3>Why CPU Scheduling is Required</h3>
+                <ul>
+                    <li>Multiprogramming requires switching between processes</li>
+                    <li>CPU utilization should be maximized</li>
+                    <li>Fair allocation of CPU time among processes</li>
+                    <li>Quick response for interactive processes</li>
+                </ul>
+
+                <h3>CPU-I/O Burst Cycle</h3>
+                <p>Process execution consists of alternating cycles of:</p>
+                <ul>
+                    <li><strong>CPU Burst:</strong> Period of CPU computation</li>
+                    <li><strong>I/O Burst:</strong> Period of waiting for I/O</li>
+                </ul>
+
+                <p>Processes are characterized as:</p>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Characteristics</th>
+                        <th>Examples</th>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU-bound</strong></td>
+                        <td>Long CPU bursts, few I/O waits</td>
+                        <td>Scientific calculations, compilers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>I/O-bound</strong></td>
+                        <td>Short CPU bursts, frequent I/O</td>
+                        <td>Text editors, web browsers</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="criteria">
+                <h2>Scheduling Criteria (Performance Metrics)</h2>
+
+                <table>
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Definition</th>
+                        <th>Optimization Goal</th>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU Utilization</strong></td>
+                        <td>Percentage of time CPU is busy</td>
+                        <td>Maximize (typically 40-90%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Throughput</strong></td>
+                        <td>Number of processes completed per unit time</td>
+                        <td>Maximize</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Turnaround Time</strong></td>
+                        <td>Total time from submission to completion</td>
+                        <td>Minimize</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Waiting Time</strong></td>
+                        <td>Total time spent waiting in ready queue</td>
+                        <td>Minimize</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Response Time</strong></td>
+                        <td>Time from submission to first response</td>
+                        <td>Minimize</td>
+                    </tr>
+                </table>
+
+                <h3>Key Formulas</h3>
+                <div class="formula">
+                    <strong>Turnaround Time = Completion Time - Arrival Time</strong>
+                </div>
+                <div class="formula">
+                    <strong>Waiting Time = Turnaround Time - Burst Time</strong>
+                </div>
+                <div class="formula">
+                    <strong>Response Time = First Response Time - Arrival Time</strong>
+                </div>
+            </section>
+
+            <section id="process-states">
+                <h2>Process States and Transitions</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A process can be in one of several <strong>states</strong> during its lifetime. The OS tracks and manages these state transitions.</p>
+                </div>
+
+                <h3>Five-State Process Model</h3>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Process State Transition Diagram</div>
+                    <svg width="550" height="280" viewBox="0 0 550 280">
+                        <!-- States -->
+                        <rect x="20" y="100" width="80" height="50" fill="#1a365d"/>
+                        <text x="60" y="130" text-anchor="middle" fill="white" font-weight="bold">New</text>
+
+                        <rect x="150" y="100" width="80" height="50" fill="#3182ce"/>
+                        <text x="190" y="130" text-anchor="middle" fill="white" font-weight="bold">Ready</text>
+
+                        <rect x="290" y="100" width="80" height="50" fill="#2c5282"/>
+                        <text x="330" y="130" text-anchor="middle" fill="white" font-weight="bold">Running</text>
+
+                        <rect x="430" y="100" width="80" height="50" fill="#1a365d"/>
+                        <text x="470" y="122" text-anchor="middle" fill="white" font-weight="bold">Termi-</text>
+                        <text x="470" y="140" text-anchor="middle" fill="white" font-weight="bold">nated</text>
+
+                        <rect x="290" y="200" width="80" height="50" fill="#3182ce"/>
+                        <text x="330" y="230" text-anchor="middle" fill="white" font-weight="bold">Waiting</text>
+
+                        <!-- Arrows with labels -->
+                        <!-- New -> Ready: Admitted -->
+                        <line x1="100" y1="125" x2="145" y2="125" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="145,125 135,120 135,130" fill="#1a365d"/>
+                        <text x="122" y="115" text-anchor="middle" fill="#4a5568" font-size="10">Admitted</text>
+
+                        <!-- Ready -> Running: Dispatch -->
+                        <line x1="230" y1="125" x2="285" y2="125" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="285,125 275,120 275,130" fill="#1a365d"/>
+                        <text x="257" y="115" text-anchor="middle" fill="#4a5568" font-size="10">Dispatch</text>
+
+                        <!-- Running -> Ready: Preempt/Timeout -->
+                        <path d="M330 100 Q330 70 190 70 Q190 70 190 95" stroke="#1a365d" stroke-width="2" fill="none"/>
+                        <polygon points="190,95 185,85 195,85" fill="#1a365d"/>
+                        <text x="260" y="65" text-anchor="middle" fill="#4a5568" font-size="10">Preempt/Timeout</text>
+
+                        <!-- Running -> Terminated: Exit -->
+                        <line x1="370" y1="125" x2="425" y2="125" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="425,125 415,120 415,130" fill="#1a365d"/>
+                        <text x="397" y="115" text-anchor="middle" fill="#4a5568" font-size="10">Exit</text>
+
+                        <!-- Running -> Waiting: I/O or event wait -->
+                        <line x1="330" y1="150" x2="330" y2="195" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="330,195 325,185 335,185" fill="#1a365d"/>
+                        <text x="365" y="175" text-anchor="start" fill="#4a5568" font-size="10">I/O Wait</text>
+
+                        <!-- Waiting -> Ready: I/O completion -->
+                        <path d="M290 225 Q180 225 180 155" stroke="#1a365d" stroke-width="2" fill="none"/>
+                        <polygon points="180,155 175,165 185,165" fill="#1a365d"/>
+                        <text x="220" y="245" text-anchor="middle" fill="#4a5568" font-size="10">I/O Complete</text>
+                    </svg>
+                </div>
+
+                <h3>State Descriptions</h3>
+                <table>
+                    <tr>
+                        <th>State</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>New</strong></td>
+                        <td>Process is being created</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ready</strong></td>
+                        <td>Process is waiting to be assigned to CPU</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Running</strong></td>
+                        <td>Instructions are being executed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Waiting (Blocked)</strong></td>
+                        <td>Process is waiting for some event (I/O, signal)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Terminated</strong></td>
+                        <td>Process has finished execution</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="schedulers">
+                <h2>Types of Schedulers</h2>
+
+                <table>
+                    <tr>
+                        <th>Scheduler</th>
+                        <th>Function</th>
+                        <th>Frequency</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Long-term (Job Scheduler)</strong></td>
+                        <td>Selects processes to bring into ready queue from job pool</td>
+                        <td>Infrequent (seconds/minutes)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Short-term (CPU Scheduler)</strong></td>
+                        <td>Selects process from ready queue to allocate CPU</td>
+                        <td>Very frequent (milliseconds)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Medium-term</strong></td>
+                        <td>Swaps processes in/out of memory</td>
+                        <td>Moderate frequency</td>
+                    </tr>
+                </table>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Schedulers in Operating System</div>
+                    <svg width="500" height="200" viewBox="0 0 500 200">
+                        <!-- Job Pool -->
+                        <rect x="20" y="80" width="80" height="50" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="60" y="110" text-anchor="middle" fill="#1a365d" font-weight="bold">Job Pool</text>
+
+                        <!-- Long-term scheduler -->
+                        <line x1="100" y1="105" x2="160" y2="105" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="160,105 150,100 150,110" fill="#1a365d"/>
+                        <text x="130" y="95" text-anchor="middle" fill="#4a5568" font-size="9">Long-term</text>
+
+                        <!-- Ready Queue -->
+                        <rect x="170" y="80" width="80" height="50" fill="#3182ce"/>
+                        <text x="210" y="100" text-anchor="middle" fill="white" font-size="11">Ready</text>
+                        <text x="210" y="115" text-anchor="middle" fill="white" font-size="11">Queue</text>
+
+                        <!-- Short-term scheduler -->
+                        <line x1="250" y1="105" x2="310" y2="105" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="310,105 300,100 300,110" fill="#1a365d"/>
+                        <text x="280" y="95" text-anchor="middle" fill="#4a5568" font-size="9">Short-term</text>
+
+                        <!-- CPU -->
+                        <rect x="320" y="80" width="70" height="50" fill="#1a365d"/>
+                        <text x="355" y="110" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                        <!-- Medium-term (swap) -->
+                        <rect x="170" y="160" width="80" height="30" fill="#2c5282"/>
+                        <text x="210" y="180" text-anchor="middle" fill="white" font-size="10">Swap Space</text>
+
+                        <line x1="210" y1="130" x2="210" y2="155" stroke="#2c5282" stroke-width="2"/>
+                        <text x="240" y="145" fill="#4a5568" font-size="9">Medium-term</text>
+
+                        <!-- Exit -->
+                        <line x1="390" y1="105" x2="450" y2="105" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="450,105 440,100 440,110" fill="#1a365d"/>
+                        <text x="420" y="95" text-anchor="middle" fill="#4a5568" font-size="9">Exit</text>
+                    </svg>
+                </div>
+
+                <h3>Preemptive vs Non-Preemptive Scheduling</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Non-Preemptive</th>
+                        <th>Preemptive</th>
+                    </tr>
+                    <tr>
+                        <td>CPU Release</td>
+                        <td>Only voluntarily (termination, I/O)</td>
+                        <td>Can be forced by OS</td>
+                    </tr>
+                    <tr>
+                        <td>Response Time</td>
+                        <td>Longer for short jobs</td>
+                        <td>Better for interactive</td>
+                    </tr>
+                    <tr>
+                        <td>Overhead</td>
+                        <td>Lower (fewer switches)</td>
+                        <td>Higher (context switching)</td>
+                    </tr>
+                    <tr>
+                        <td>Examples</td>
+                        <td>FCFS, SJF (basic)</td>
+                        <td>Round Robin, SRTF</td>
+                    </tr>
+                </table>
+
+                <h3>When Does Scheduling Occur?</h3>
+                <p>CPU scheduling decisions may take place when a process:</p>
+                <ol>
+                    <li><strong>Switches from running to waiting state</strong> (I/O request) - Non-preemptive</li>
+                    <li><strong>Switches from running to ready state</strong> (interrupt, time slice) - Preemptive</li>
+                    <li><strong>Switches from waiting to ready state</strong> (I/O completion) - Preemptive</li>
+                    <li><strong>Terminates</strong> - Non-preemptive</li>
+                </ol>
+                <p>Scheduling under 1 and 4 only is <strong>non-preemptive</strong>. All four is <strong>preemptive</strong>.</p>
+            </section>
+
+            <section id="dispatcher">
+                <h2>Dispatcher</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Dispatcher</strong> is the module that gives control of the CPU to the process selected by the short-term scheduler. It is invoked during every context switch.</p>
+                </div>
+
+                <h3>Dispatcher Functions</h3>
+                <ul>
+                    <li><strong>Context switching:</strong> Save state of old process, load state of new process</li>
+                    <li><strong>Switching to user mode:</strong> From kernel mode to user mode</li>
+                    <li><strong>Jumping to the proper location:</strong> In the user program to resume/start execution</li>
+                </ul>
+
+                <h3>Dispatch Latency</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Dispatch latency</strong> is the time it takes for the dispatcher to stop one process and start another. It should be minimized for better system performance.</p>
+                </div>
+
+                <p>Dispatch latency includes:</p>
+                <ul>
+                    <li>Time to save context of current process</li>
+                    <li>Time to load context of new process</li>
+                    <li>Time to switch from kernel to user mode</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Dispatcher Role in Scheduling</div>
+                    <svg width="450" height="150" viewBox="0 0 450 150">
+                        <!-- Ready Queue -->
+                        <rect x="20" y="50" width="100" height="50" fill="#3182ce"/>
+                        <text x="70" y="80" text-anchor="middle" fill="white" font-weight="bold">Ready Queue</text>
+
+                        <!-- Short-term Scheduler -->
+                        <rect x="150" y="50" width="80" height="50" fill="#2c5282"/>
+                        <text x="190" y="70" text-anchor="middle" fill="white" font-size="11">Short-term</text>
+                        <text x="190" y="85" text-anchor="middle" fill="white" font-size="11">Scheduler</text>
+
+                        <!-- Dispatcher -->
+                        <rect x="260" y="50" width="80" height="50" fill="#1a365d"/>
+                        <text x="300" y="80" text-anchor="middle" fill="white" font-weight="bold">Dispatcher</text>
+
+                        <!-- CPU -->
+                        <rect x="370" y="50" width="60" height="50" fill="#3182ce"/>
+                        <text x="400" y="80" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                        <!-- Arrows -->
+                        <line x1="120" y1="75" x2="145" y2="75" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="145,75 135,70 135,80" fill="#1a365d"/>
+
+                        <line x1="230" y1="75" x2="255" y2="75" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="255,75 245,70 245,80" fill="#1a365d"/>
+
+                        <line x1="340" y1="75" x2="365" y2="75" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="365,75 355,70 355,80" fill="#1a365d"/>
+
+                        <!-- Labels -->
+                        <text x="133" y="65" fill="#4a5568" font-size="9">select</text>
+                        <text x="243" y="65" fill="#4a5568" font-size="9">dispatch</text>
+                        <text x="353" y="65" fill="#4a5568" font-size="9">execute</text>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="context-switch">
+                <h2>Context Switch</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>context switch</strong> is the process of saving the state (context) of the currently running process and loading the previously saved state of a new process. This enables time-sharing of the CPU.</p>
+                </div>
+
+                <h3>What is Saved in Context?</h3>
+                <ul>
+                    <li><strong>Program Counter (PC):</strong> Address of next instruction</li>
+                    <li><strong>CPU Registers:</strong> All general-purpose and special registers</li>
+                    <li><strong>Process State:</strong> Running, ready, waiting, etc.</li>
+                    <li><strong>Memory Management Info:</strong> Base/limit registers, page tables</li>
+                    <li><strong>Accounting Info:</strong> CPU time used</li>
+                    <li><strong>I/O Status:</strong> Open files, devices</li>
+                </ul>
+
+                <h3>Context Switch Steps</h3>
+                <ol>
+                    <li>Save PC and registers of currently running process to its PCB</li>
+                    <li>Update PCB with new state (running → ready or waiting)</li>
+                    <li>Move PCB to appropriate queue</li>
+                    <li>Select next process from ready queue (scheduler)</li>
+                    <li>Update selected process's PCB (state = running)</li>
+                    <li>Load PC and registers from new process's PCB</li>
+                    <li>Start/resume execution of new process</li>
+                </ol>
+
+                <h3>Context Switch Overhead</h3>
+                <p>Context switching is pure overhead - no useful work is done during the switch. Factors affecting time:</p>
+                <table>
+                    <tr>
+                        <th>Factor</th>
+                        <th>Impact</th>
+                    </tr>
+                    <tr>
+                        <td>Memory speed</td>
+                        <td>Faster memory reduces PCB access time</td>
+                    </tr>
+                    <tr>
+                        <td>Number of registers</td>
+                        <td>More registers = more to save/restore</td>
+                    </tr>
+                    <tr>
+                        <td>Hardware support</td>
+                        <td>Special instructions can speed up switching</td>
+                    </tr>
+                    <tr>
+                        <td>Cache/TLB invalidation</td>
+                        <td>May need to flush and reload caches</td>
+                    </tr>
+                </table>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Context Switch vs Mode Switch</div>
+                    <p><strong>Mode switch:</strong> Transition between user mode and kernel mode (e.g., system call). Same process continues.</p>
+                    <p><strong>Context switch:</strong> Mode switch PLUS changing from one process to another. More expensive.</p>
+                    <p><strong>Typical times:</strong> Context switch: 1-1000 microseconds depending on hardware.</p>
+                </div>
+            </section>
+
+            <section id="pcb">
+                <h2>Process Control Block (PCB)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Process Control Block (PCB)</strong> is a data structure maintained by the OS for every process. It contains all information needed to manage and control the process.</p>
+                </div>
+
+                <h3>PCB Contents</h3>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Process ID (PID)</strong></td>
+                        <td>Unique identifier for the process</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Process State</strong></td>
+                        <td>New, Ready, Running, Waiting, Terminated</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Program Counter</strong></td>
+                        <td>Address of next instruction to execute</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU Registers</strong></td>
+                        <td>Contents of all CPU registers (saved during context switch)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU Scheduling Info</strong></td>
+                        <td>Priority, scheduling queue pointers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Memory Management Info</strong></td>
+                        <td>Base/limit registers, page tables</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Accounting Info</strong></td>
+                        <td>CPU time used, time limits</td>
+                    </tr>
+                    <tr>
+                        <td><strong>I/O Status Info</strong></td>
+                        <td>List of open files, I/O devices allocated</td>
+                    </tr>
+                </table>
+
+                <h3>Process Address Space</h3>
+                <p>Each process has its own logical address space containing:</p>
+                <ul>
+                    <li><strong>Text segment:</strong> Program code</li>
+                    <li><strong>Data segment:</strong> Global and static variables</li>
+                    <li><strong>Heap:</strong> Dynamically allocated memory</li>
+                    <li><strong>Stack:</strong> Function parameters, local variables</li>
+                </ul>
+            </section>
+
+            <section id="threads">
+                <h2>Threads and Thread Management</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>thread</strong> is a lightweight process - the smallest unit of CPU execution. Multiple threads within a process share code, data, and files but have separate program counters, registers, and stacks.</p>
+                </div>
+
+                <h3>Thread vs Process</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Process</th>
+                        <th>Thread</th>
+                    </tr>
+                    <tr>
+                        <td>Address Space</td>
+                        <td>Separate</td>
+                        <td>Shared within process</td>
+                    </tr>
+                    <tr>
+                        <td>Creation Overhead</td>
+                        <td>High</td>
+                        <td>Low</td>
+                    </tr>
+                    <tr>
+                        <td>Context Switch</td>
+                        <td>Expensive</td>
+                        <td>Cheaper</td>
+                    </tr>
+                    <tr>
+                        <td>Communication</td>
+                        <td>IPC required</td>
+                        <td>Direct (shared memory)</td>
+                    </tr>
+                </table>
+
+                <h3>Thread Types</h3>
+                <ul>
+                    <li><strong>User-level Threads:</strong> Managed by user-level library; kernel unaware</li>
+                    <li><strong>Kernel-level Threads:</strong> Managed by OS kernel; can be scheduled on multiple CPUs</li>
+                </ul>
+            </section>
+
+            <section id="algorithms">
+                <h2>CPU Scheduling Algorithms</h2>
+
+                <section id="fcfs">
+                    <h3>First-Come, First-Served (FCFS)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>FCFS schedules processes in the order they arrive in the ready queue. Non-preemptive.</p>
+                    </div>
+
+                    <h4>Solved Example</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Arrival Time</th>
+                            <th>Burst Time</th>
+                        </tr>
+                        <tr><td>P1</td><td>0</td><td>24</td></tr>
+                        <tr><td>P2</td><td>1</td><td>3</td></tr>
+                        <tr><td>P3</td><td>2</td><td>3</td></tr>
+                    </table>
+
+                    <h4>Gantt Chart</h4>
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 24;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 3;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">24</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 3;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">27</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">30</div>
+                        </div>
+                    </div>
+
+                    <h4>Calculations</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Completion</th>
+                            <th>Turnaround</th>
+                            <th>Waiting</th>
+                        </tr>
+                        <tr><td>P1</td><td>24</td><td>24 - 0 = 24</td><td>24 - 24 = 0</td></tr>
+                        <tr><td>P2</td><td>27</td><td>27 - 1 = 26</td><td>26 - 3 = 23</td></tr>
+                        <tr><td>P3</td><td>30</td><td>30 - 2 = 28</td><td>28 - 3 = 25</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>26</strong></td><td><strong>16</strong></td></tr>
+                    </table>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Convoy Effect</div>
+                        <p>In FCFS, short processes behind a long process must wait for a long time. This is called the <strong>convoy effect</strong>. In the example above, P2 and P3 (short jobs) wait 23 and 25 units respectively.</p>
+                    </div>
+                </section>
+
+                <section id="sjf">
+                    <h3>Shortest Job First (SJF)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>SJF schedules the process with the smallest burst time next. Can be preemptive (SRTF) or non-preemptive.</p>
+                    </div>
+
+                    <h4>Non-Preemptive SJF Example</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Arrival Time</th>
+                            <th>Burst Time</th>
+                        </tr>
+                        <tr><td>P1</td><td>0</td><td>7</td></tr>
+                        <tr><td>P2</td><td>2</td><td>4</td></tr>
+                        <tr><td>P3</td><td>4</td><td>1</td></tr>
+                        <tr><td>P4</td><td>5</td><td>4</td></tr>
+                    </table>
+
+                    <p><strong>Execution Order:</strong> At t=0, only P1 available. P1 runs. At t=7, P2, P3, P4 available. Shortest is P3 (1). Then P2 (4), then P4 (4).</p>
+
+                    <h4>Gantt Chart</h4>
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 7;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">7</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">8</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p3">P4</div>
+                            <div class="gantt-time">12</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">16</div>
+                        </div>
+                    </div>
+
+                    <h4>Calculations</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Completion</th>
+                            <th>Turnaround</th>
+                            <th>Waiting</th>
+                        </tr>
+                        <tr><td>P1</td><td>7</td><td>7 - 0 = 7</td><td>7 - 7 = 0</td></tr>
+                        <tr><td>P2</td><td>12</td><td>12 - 2 = 10</td><td>10 - 4 = 6</td></tr>
+                        <tr><td>P3</td><td>8</td><td>8 - 4 = 4</td><td>4 - 1 = 3</td></tr>
+                        <tr><td>P4</td><td>16</td><td>16 - 5 = 11</td><td>11 - 4 = 7</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>8</strong></td><td><strong>4</strong></td></tr>
+                    </table>
+
+                    <h4>Preemptive SJF (SRTF)</h4>
+                    <p>In <strong>Shortest Remaining Time First (SRTF)</strong>, if a new process arrives with burst time less than remaining time of current process, preempt.</p>
+
+                    <p>Using same data, SRTF execution:</p>
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 2;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 2;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">2</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">4</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 2;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">5</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p3">P4</div>
+                            <div class="gantt-time">7</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 5;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">11</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">16</div>
+                        </div>
+                    </div>
+
+                    <p>Average Waiting Time (SRTF) = (9 + 1 + 0 + 2) / 4 = <strong>3</strong> (lower than non-preemptive)</p>
+                </section>
+
+                <section id="priority">
+                    <h3>Priority Scheduling</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Each process is assigned a priority. CPU is allocated to the process with highest priority. Can be preemptive or non-preemptive.</p>
+                    </div>
+
+                    <p><strong>Convention:</strong> Lower number = higher priority (commonly used)</p>
+
+                    <h4>Example (Non-Preemptive)</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Burst Time</th>
+                            <th>Priority</th>
+                        </tr>
+                        <tr><td>P1</td><td>10</td><td>3</td></tr>
+                        <tr><td>P2</td><td>1</td><td>1</td></tr>
+                        <tr><td>P3</td><td>2</td><td>4</td></tr>
+                        <tr><td>P4</td><td>1</td><td>5</td></tr>
+                        <tr><td>P5</td><td>5</td><td>2</td></tr>
+                    </table>
+
+                    <p>Execution order (assuming all arrive at 0): P2, P5, P1, P3, P4</p>
+
+                    <h4>Gantt Chart</h4>
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 5;">
+                            <div class="gantt-process p4">P5</div>
+                            <div class="gantt-time">1</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 10;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">6</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 2;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">16</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p3">P4</div>
+                            <div class="gantt-time">18</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">19</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Starvation Problem</div>
+                        <p><strong>Problem:</strong> Low priority processes may never execute if high priority processes keep arriving.</p>
+                        <p><strong>Solution:</strong> <strong>Aging</strong> - gradually increase priority of waiting processes over time.</p>
+                    </div>
+                </section>
+
+                <section id="round-robin">
+                    <h3>Round Robin (RR)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Each process gets a small unit of CPU time (time quantum, q). After q expires, process is preempted and added to end of ready queue.</p>
+                    </div>
+
+                    <h4>Example (Time Quantum = 4)</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Arrival Time</th>
+                            <th>Burst Time</th>
+                        </tr>
+                        <tr><td>P1</td><td>0</td><td>5</td></tr>
+                        <tr><td>P2</td><td>1</td><td>4</td></tr>
+                        <tr><td>P3</td><td>2</td><td>2</td></tr>
+                        <tr><td>P4</td><td>3</td><td>1</td></tr>
+                    </table>
+
+                    <h4>Execution Trace</h4>
+                    <ul>
+                        <li>t=0: P1 starts (queue: P1)</li>
+                        <li>t=1: P2 arrives (queue: P2)</li>
+                        <li>t=2: P3 arrives (queue: P2, P3)</li>
+                        <li>t=3: P4 arrives (queue: P2, P3, P4)</li>
+                        <li>t=4: P1 preempted (remaining=1), added to queue (queue: P2, P3, P4, P1)</li>
+                        <li>t=4: P2 starts</li>
+                        <li>t=8: P2 completes</li>
+                        <li>t=8: P3 starts</li>
+                        <li>t=10: P3 completes</li>
+                        <li>t=10: P4 starts</li>
+                        <li>t=11: P4 completes</li>
+                        <li>t=11: P1 resumes</li>
+                        <li>t=12: P1 completes</li>
+                    </ul>
+
+                    <h4>Gantt Chart</h4>
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">4</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 2;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">8</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p3">P4</div>
+                            <div class="gantt-time">10</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">11</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">12</div>
+                        </div>
+                    </div>
+
+                    <h4>Calculations</h4>
+                    <table>
+                        <tr>
+                            <th>Process</th>
+                            <th>Completion</th>
+                            <th>Turnaround</th>
+                            <th>Waiting</th>
+                        </tr>
+                        <tr><td>P1</td><td>12</td><td>12 - 0 = 12</td><td>12 - 5 = 7</td></tr>
+                        <tr><td>P2</td><td>8</td><td>8 - 1 = 7</td><td>7 - 4 = 3</td></tr>
+                        <tr><td>P3</td><td>10</td><td>10 - 2 = 8</td><td>8 - 2 = 6</td></tr>
+                        <tr><td>P4</td><td>11</td><td>11 - 3 = 8</td><td>8 - 1 = 7</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>8.75</strong></td><td><strong>5.75</strong></td></tr>
+                    </table>
+
+                    <div class="info-box tip">
+                        <div class="info-box-title">Choosing Time Quantum</div>
+                        <p><strong>Too small:</strong> High context switch overhead</p>
+                        <p><strong>Too large:</strong> Degenerates to FCFS</p>
+                        <p><strong>Rule of thumb:</strong> q should be large enough that ~80% of CPU bursts complete in one quantum</p>
+                    </div>
+                </section>
+
+                <section id="multilevel">
+                    <h3>Multilevel Queue Scheduling</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>Multilevel Queue Scheduling</strong> partitions the ready queue into several separate queues. Each queue has its own scheduling algorithm, and scheduling among queues is typically fixed priority or time-sliced.</p>
+                    </div>
+
+                    <h4>Common Queue Categories</h4>
+                    <ol>
+                        <li><strong>System processes:</strong> Highest priority (OS processes)</li>
+                        <li><strong>Interactive processes:</strong> High priority (user foreground)</li>
+                        <li><strong>Interactive editing processes:</strong> Medium priority</li>
+                        <li><strong>Batch processes:</strong> Lower priority</li>
+                        <li><strong>Student processes:</strong> Lowest priority</li>
+                    </ol>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Multilevel Queue Scheduling</div>
+                        <svg width="450" height="220" viewBox="0 0 450 220">
+                            <!-- Queues -->
+                            <rect x="50" y="20" width="200" height="30" fill="#1a365d"/>
+                            <text x="150" y="40" text-anchor="middle" fill="white" font-size="11">System Processes (Priority 1)</text>
+
+                            <rect x="50" y="60" width="200" height="30" fill="#2c5282"/>
+                            <text x="150" y="80" text-anchor="middle" fill="white" font-size="11">Interactive Processes (Priority 2)</text>
+
+                            <rect x="50" y="100" width="200" height="30" fill="#3182ce"/>
+                            <text x="150" y="120" text-anchor="middle" fill="white" font-size="11">Batch Processes (Priority 3)</text>
+
+                            <rect x="50" y="140" width="200" height="30" fill="#4299e1"/>
+                            <text x="150" y="160" text-anchor="middle" fill="white" font-size="11">Background Processes (Priority 4)</text>
+
+                            <!-- CPU -->
+                            <rect x="330" y="80" width="80" height="60" fill="#1a365d"/>
+                            <text x="370" y="115" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                            <!-- Arrows -->
+                            <line x1="250" y1="35" x2="325" y2="100" stroke="#1a365d" stroke-width="2"/>
+                            <line x1="250" y1="75" x2="325" y2="105" stroke="#2c5282" stroke-width="2"/>
+                            <line x1="250" y1="115" x2="325" y2="115" stroke="#3182ce" stroke-width="2"/>
+                            <line x1="250" y1="155" x2="325" y2="125" stroke="#4299e1" stroke-width="2"/>
+                            <polygon points="325,115 315,110 315,120" fill="#1a365d"/>
+
+                            <!-- Labels -->
+                            <text x="150" y="200" text-anchor="middle" fill="#4a5568" font-size="10">Higher priority queues served first</text>
+                        </svg>
+                    </div>
+
+                    <h4>Scheduling Among Queues</h4>
+                    <table>
+                        <tr>
+                            <th>Method</th>
+                            <th>Description</th>
+                            <th>Drawback</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Fixed Priority</strong></td>
+                            <td>Serve all from higher priority queue before lower</td>
+                            <td>Starvation of lower priority queues</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Time-Slice</strong></td>
+                            <td>Each queue gets a percentage of CPU time (e.g., 80% to foreground, 20% to background)</td>
+                            <td>May not be responsive enough for high-priority</td>
+                        </tr>
+                    </table>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Key Limitation</div>
+                        <p>In basic multilevel queue scheduling, <strong>processes cannot move between queues</strong>. A process stays in its assigned queue for its entire lifetime. This inflexibility is addressed by Multilevel Feedback Queue.</p>
+                    </div>
+                </section>
+
+                <section id="mlfq">
+                    <h3>Multilevel Feedback Queue (MLFQ)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>Multilevel Feedback Queue (MLFQ)</strong> extends multilevel queue scheduling by allowing processes to move between queues based on their behavior. CPU-bound processes move to lower priority queues; I/O-bound processes stay in higher priority queues.</p>
+                    </div>
+
+                    <h4>MLFQ Rules</h4>
+                    <ol>
+                        <li>If Priority(A) > Priority(B), A runs</li>
+                        <li>If Priority(A) = Priority(B), A and B run in Round Robin</li>
+                        <li>New processes start at the highest priority queue</li>
+                        <li>If a process uses entire time slice, priority is reduced (moves down)</li>
+                        <li>If a process gives up CPU before time slice expires (I/O), it stays at same priority</li>
+                    </ol>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Multilevel Feedback Queue</div>
+                        <svg width="450" height="250" viewBox="0 0 450 250">
+                            <!-- Queue 0 (highest) -->
+                            <rect x="50" y="30" width="180" height="40" fill="#1a365d"/>
+                            <text x="140" y="55" text-anchor="middle" fill="white" font-size="11">Queue 0 (quantum = 8)</text>
+
+                            <!-- Queue 1 -->
+                            <rect x="50" y="90" width="180" height="40" fill="#2c5282"/>
+                            <text x="140" y="115" text-anchor="middle" fill="white" font-size="11">Queue 1 (quantum = 16)</text>
+
+                            <!-- Queue 2 (lowest) -->
+                            <rect x="50" y="150" width="180" height="40" fill="#3182ce"/>
+                            <text x="140" y="175" text-anchor="middle" fill="white" font-size="11">Queue 2 (FCFS)</text>
+
+                            <!-- CPU -->
+                            <rect x="320" y="85" width="80" height="50" fill="#1a365d"/>
+                            <text x="360" y="115" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                            <!-- Arrows to CPU -->
+                            <line x1="230" y1="50" x2="315" y2="100" stroke="#1a365d" stroke-width="2"/>
+                            <line x1="230" y1="110" x2="315" y2="110" stroke="#2c5282" stroke-width="2"/>
+                            <line x1="230" y1="170" x2="315" y2="125" stroke="#3182ce" stroke-width="2"/>
+
+                            <!-- Downward movement arrows -->
+                            <path d="M260 60 Q290 75 260 100" stroke="#dc2626" stroke-width="2" fill="none"/>
+                            <polygon points="260,100 255,90 265,90" fill="#dc2626"/>
+                            <text x="300" y="80" fill="#dc2626" font-size="9">demote</text>
+
+                            <path d="M260 120 Q290 135 260 160" stroke="#dc2626" stroke-width="2" fill="none"/>
+                            <polygon points="260,160 255,150 265,150" fill="#dc2626"/>
+
+                            <!-- Labels -->
+                            <text x="140" y="220" text-anchor="middle" fill="#4a5568" font-size="10">Process demoted if uses full quantum</text>
+                        </svg>
+                    </div>
+
+                    <h4>Example MLFQ Configuration</h4>
+                    <table>
+                        <tr>
+                            <th>Queue</th>
+                            <th>Priority</th>
+                            <th>Algorithm</th>
+                            <th>Time Quantum</th>
+                        </tr>
+                        <tr>
+                            <td>Q0</td>
+                            <td>Highest</td>
+                            <td>Round Robin</td>
+                            <td>8 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Q1</td>
+                            <td>Medium</td>
+                            <td>Round Robin</td>
+                            <td>16 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Q2</td>
+                            <td>Lowest</td>
+                            <td>FCFS</td>
+                            <td>No limit</td>
+                        </tr>
+                    </table>
+
+                    <h4>How MLFQ Works</h4>
+                    <ol>
+                        <li>New process enters Queue 0 (highest priority)</li>
+                        <li>If it completes within 8ms quantum, it leaves</li>
+                        <li>If it uses full 8ms quantum, it moves to Queue 1</li>
+                        <li>In Queue 1, if it uses full 16ms quantum, it moves to Queue 2</li>
+                        <li>Queue 2 uses FCFS - long CPU-bound processes stay here</li>
+                    </ol>
+
+                    <div class="info-box tip">
+                        <div class="info-box-title">Why MLFQ Works Well</div>
+                        <ul>
+                            <li><strong>Interactive (I/O-bound):</strong> Short CPU bursts, stay in high-priority queues, get good response time</li>
+                            <li><strong>CPU-bound:</strong> Use full quanta, sink to lower queues, but get longer quanta there</li>
+                            <li><strong>Adaptability:</strong> No need to know burst time in advance (unlike SJF)</li>
+                        </ul>
+                    </div>
+
+                    <h4>Priority Boost (Aging)</h4>
+                    <p>To prevent starvation, periodically boost all processes to the highest queue. This ensures long-running processes eventually get CPU time and allows processes that become interactive to be recognized.</p>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">MLFQ Parameters</div>
+                        <p>A complete MLFQ specification includes:</p>
+                        <ul>
+                            <li>Number of queues</li>
+                            <li>Scheduling algorithm for each queue</li>
+                            <li>Method to upgrade/demote processes</li>
+                            <li>Method to determine initial queue for new process</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="scheduling-examples">
+                    <h3>Scheduling Worked Examples</h3>
+
+                    <h4>Example 1: FCFS vs SJF Comparison</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <p>Given processes with arrival time 0 and burst times: P1=6, P2=8, P3=2, P4=4. Compare FCFS and SJF average waiting times.</p>
+                    </div>
+
+                    <p><strong>FCFS Order:</strong> P1 → P2 → P3 → P4</p>
+                    <table>
+                        <tr><th>Process</th><th>Completion</th><th>Waiting</th></tr>
+                        <tr><td>P1</td><td>6</td><td>0</td></tr>
+                        <tr><td>P2</td><td>14</td><td>6</td></tr>
+                        <tr><td>P3</td><td>16</td><td>14</td></tr>
+                        <tr><td>P4</td><td>20</td><td>16</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>9</strong></td></tr>
+                    </table>
+
+                    <p><strong>SJF Order:</strong> P3 → P4 → P1 → P2 (shortest first)</p>
+                    <table>
+                        <tr><th>Process</th><th>Completion</th><th>Waiting</th></tr>
+                        <tr><td>P3</td><td>2</td><td>0</td></tr>
+                        <tr><td>P4</td><td>6</td><td>2</td></tr>
+                        <tr><td>P1</td><td>12</td><td>6</td></tr>
+                        <tr><td>P2</td><td>20</td><td>12</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>5</strong></td></tr>
+                    </table>
+
+                    <p><strong>Result:</strong> SJF average waiting time (5) is significantly better than FCFS (9).</p>
+
+                    <h4>Example 2: SRTF with Different Arrivals</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <table>
+                            <tr><th>Process</th><th>Arrival</th><th>Burst</th></tr>
+                            <tr><td>P1</td><td>0</td><td>8</td></tr>
+                            <tr><td>P2</td><td>1</td><td>4</td></tr>
+                            <tr><td>P3</td><td>2</td><td>9</td></tr>
+                            <tr><td>P4</td><td>3</td><td>5</td></tr>
+                        </table>
+                    </div>
+
+                    <p><strong>SRTF Execution Trace:</strong></p>
+                    <ul>
+                        <li>t=0: P1 starts (only process), remaining=8</li>
+                        <li>t=1: P2 arrives (burst=4 < P1 remaining=7). Preempt! P2 runs.</li>
+                        <li>t=2: P3 arrives (burst=9 > P2 remaining=3). P2 continues.</li>
+                        <li>t=3: P4 arrives (burst=5 > P2 remaining=2). P2 continues.</li>
+                        <li>t=5: P2 completes. Choose shortest: P4(5) < P1(7) < P3(9). P4 runs.</li>
+                        <li>t=10: P4 completes. Choose: P1(7) < P3(9). P1 runs.</li>
+                        <li>t=17: P1 completes. P3 runs.</li>
+                        <li>t=26: P3 completes.</li>
+                    </ul>
+
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 1;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">0</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 4;">
+                            <div class="gantt-process p1">P2</div>
+                            <div class="gantt-time">1</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 5;">
+                            <div class="gantt-process p3">P4</div>
+                            <div class="gantt-time">5</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 7;">
+                            <div class="gantt-process p0">P1</div>
+                            <div class="gantt-time">10</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 9;">
+                            <div class="gantt-process p2">P3</div>
+                            <div class="gantt-time">17</div>
+                        </div>
+                        <div class="gantt-cell" style="flex: 0.5;">
+                            <div class="gantt-process" style="background: transparent;"></div>
+                            <div class="gantt-time">26</div>
+                        </div>
+                    </div>
+
+                    <table>
+                        <tr><th>Process</th><th>Completion</th><th>Turnaround</th><th>Waiting</th></tr>
+                        <tr><td>P1</td><td>17</td><td>17-0=17</td><td>17-8=9</td></tr>
+                        <tr><td>P2</td><td>5</td><td>5-1=4</td><td>4-4=0</td></tr>
+                        <tr><td>P3</td><td>26</td><td>26-2=24</td><td>24-9=15</td></tr>
+                        <tr><td>P4</td><td>10</td><td>10-3=7</td><td>7-5=2</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>13</strong></td><td><strong>6.5</strong></td></tr>
+                    </table>
+
+                    <h4>Example 3: Round Robin with Quantum = 3</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <table>
+                            <tr><th>Process</th><th>Arrival</th><th>Burst</th></tr>
+                            <tr><td>P1</td><td>0</td><td>10</td></tr>
+                            <tr><td>P2</td><td>1</td><td>6</td></tr>
+                            <tr><td>P3</td><td>3</td><td>2</td></tr>
+                            <tr><td>P4</td><td>5</td><td>4</td></tr>
+                        </table>
+                        <p>Time Quantum = 3</p>
+                    </div>
+
+                    <p><strong>Execution Trace:</strong></p>
+                    <ul>
+                        <li>t=0-3: P1 runs (remaining=7). Queue at t=3: [P2, P3, P1]</li>
+                        <li>t=3-6: P2 runs (remaining=3). Queue at t=6: [P3, P1, P4, P2]</li>
+                        <li>t=6-8: P3 runs and completes. Queue: [P1, P4, P2]</li>
+                        <li>t=8-11: P1 runs (remaining=4). Queue: [P4, P2, P1]</li>
+                        <li>t=11-14: P4 runs (remaining=1). Queue: [P2, P1, P4]</li>
+                        <li>t=14-17: P2 runs and completes. Queue: [P1, P4]</li>
+                        <li>t=17-20: P1 runs (remaining=1). Queue: [P4, P1]</li>
+                        <li>t=20-21: P4 runs and completes. Queue: [P1]</li>
+                        <li>t=21-22: P1 runs and completes.</li>
+                    </ul>
+
+                    <div class="gantt-chart">
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p0">P1</div><div class="gantt-time">0</div></div>
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p1">P2</div><div class="gantt-time">3</div></div>
+                        <div class="gantt-cell" style="flex: 2;"><div class="gantt-process p2">P3</div><div class="gantt-time">6</div></div>
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p0">P1</div><div class="gantt-time">8</div></div>
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p3">P4</div><div class="gantt-time">11</div></div>
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p1">P2</div><div class="gantt-time">14</div></div>
+                        <div class="gantt-cell" style="flex: 3;"><div class="gantt-process p0">P1</div><div class="gantt-time">17</div></div>
+                        <div class="gantt-cell" style="flex: 1;"><div class="gantt-process p3">P4</div><div class="gantt-time">20</div></div>
+                        <div class="gantt-cell" style="flex: 1;"><div class="gantt-process p0">P1</div><div class="gantt-time">21</div></div>
+                        <div class="gantt-cell" style="flex: 0.5;"><div class="gantt-process" style="background: transparent;"></div><div class="gantt-time">22</div></div>
+                    </div>
+
+                    <table>
+                        <tr><th>Process</th><th>Completion</th><th>Turnaround</th><th>Waiting</th></tr>
+                        <tr><td>P1</td><td>22</td><td>22-0=22</td><td>22-10=12</td></tr>
+                        <tr><td>P2</td><td>17</td><td>17-1=16</td><td>16-6=10</td></tr>
+                        <tr><td>P3</td><td>8</td><td>8-3=5</td><td>5-2=3</td></tr>
+                        <tr><td>P4</td><td>21</td><td>21-5=16</td><td>16-4=12</td></tr>
+                        <tr><td colspan="2"><strong>Average</strong></td><td><strong>14.75</strong></td><td><strong>9.25</strong></td></tr>
+                    </table>
+
+                    <h4>Example 4: Priority Scheduling (Preemptive)</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <table>
+                            <tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th></tr>
+                            <tr><td>P1</td><td>0</td><td>11</td><td>2</td></tr>
+                            <tr><td>P2</td><td>5</td><td>28</td><td>0</td></tr>
+                            <tr><td>P3</td><td>12</td><td>2</td><td>3</td></tr>
+                            <tr><td>P4</td><td>2</td><td>10</td><td>1</td></tr>
+                            <tr><td>P5</td><td>9</td><td>16</td><td>4</td></tr>
+                        </table>
+                        <p>Lower number = higher priority. Preemptive.</p>
+                    </div>
+
+                    <p><strong>Execution:</strong></p>
+                    <ul>
+                        <li>t=0: P1 starts (priority 2)</li>
+                        <li>t=2: P4 arrives (priority 1 < 2). Preempt! P4 runs.</li>
+                        <li>t=5: P2 arrives (priority 0 < 1). Preempt! P2 runs.</li>
+                        <li>t=33: P2 completes. Next highest: P4 (remaining=8)</li>
+                        <li>t=41: P4 completes. Next: P1 (remaining=9, priority 2)</li>
+                        <li>t=50: P1 completes. Next: P3 (priority 3)</li>
+                        <li>t=52: P3 completes. Next: P5 (priority 4)</li>
+                        <li>t=68: P5 completes.</li>
+                    </ul>
+
+                    <p><strong>Average Waiting Time:</strong> Significant starvation of lower priority processes (P3, P5).</p>
+                </section>
+
+                <h3>Algorithm Comparison</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Preemptive?</th>
+                        <th>Starvation?</th>
+                        <th>Optimal?</th>
+                    </tr>
+                    <tr>
+                        <td>FCFS</td>
+                        <td>No</td>
+                        <td>No</td>
+                        <td>No (convoy effect)</td>
+                    </tr>
+                    <tr>
+                        <td>SJF</td>
+                        <td>Either</td>
+                        <td>Yes (long jobs)</td>
+                        <td>Yes (for avg waiting time)</td>
+                    </tr>
+                    <tr>
+                        <td>Priority</td>
+                        <td>Either</td>
+                        <td>Yes (low priority)</td>
+                        <td>Depends on priorities</td>
+                    </tr>
+                    <tr>
+                        <td>Round Robin</td>
+                        <td>Yes</td>
+                        <td>No</td>
+                        <td>Good for time-sharing</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- DEADLOCKS SECTION -->
+            <section id="deadlock-intro">
+                <h2>Deadlocks</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>deadlock</strong> is a situation where a set of processes are blocked because each process is holding a resource and waiting for another resource held by some other process in the set.</p>
+                </div>
+
+                <h3>System Model</h3>
+                <ul>
+                    <li>System has finite resources of various types (CPU, memory, I/O devices, files)</li>
+                    <li>Each resource type has multiple instances</li>
+                    <li>Processes request, use, and release resources</li>
+                </ul>
+
+                <h3>Resource Allocation Graph</h3>
+                <p>A directed graph to model resource allocation:</p>
+                <ul>
+                    <li><strong>Nodes:</strong> Processes (circles) and Resource types (rectangles)</li>
+                    <li><strong>Request edge:</strong> Pi -> Rj (process requests resource)</li>
+                    <li><strong>Assignment edge:</strong> Rj -> Pi (resource assigned to process)</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Resource Allocation Graph with Deadlock</div>
+                    <svg width="350" height="200" viewBox="0 0 350 200">
+                        <!-- Processes -->
+                        <circle cx="80" cy="80" r="30" fill="#3182ce"/>
+                        <text x="80" y="85" text-anchor="middle" fill="white" font-weight="bold">P1</text>
+
+                        <circle cx="270" cy="80" r="30" fill="#3182ce"/>
+                        <text x="270" y="85" text-anchor="middle" fill="white" font-weight="bold">P2</text>
+
+                        <!-- Resources -->
+                        <rect x="145" y="30" width="60" height="40" fill="#1a365d"/>
+                        <text x="175" y="55" text-anchor="middle" fill="white" font-weight="bold">R1</text>
+                        <circle cx="175" cy="60" r="6" fill="white"/>
+
+                        <rect x="145" y="130" width="60" height="40" fill="#1a365d"/>
+                        <text x="175" y="155" text-anchor="middle" fill="white" font-weight="bold">R2</text>
+                        <circle cx="175" cy="160" r="6" fill="white"/>
+
+                        <!-- Edges -->
+                        <!-- R1 -> P1 (assignment) -->
+                        <line x1="145" y1="50" x2="110" y2="70" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="110,70 120,65 118,75" fill="#1a365d"/>
+
+                        <!-- P1 -> R2 (request) -->
+                        <line x1="80" y1="110" x2="150" y2="140" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="150,140 140,135 142,145" fill="#1a365d"/>
+
+                        <!-- R2 -> P2 (assignment) -->
+                        <line x1="205" y1="150" x2="240" y2="100" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="240,100 235,110 245,108" fill="#1a365d"/>
+
+                        <!-- P2 -> R1 (request) -->
+                        <line x1="270" y1="50" x2="205" y2="50" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="205,50 215,45 215,55" fill="#1a365d"/>
+                    </svg>
+                    <p style="margin-top: 10px; color: #4a5568; font-size: 0.9rem;">Cycle detected: P1 -> R2 -> P2 -> R1 -> P1 (DEADLOCK)</p>
+                </div>
+            </section>
+
+            <section id="rag">
+                <h2>Resource Allocation Graph (RAG)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>Resource Allocation Graph (RAG)</strong> is a directed graph used to represent the current state of resource allocation in a system. It helps in detecting and analyzing deadlock conditions.</p>
+                </div>
+
+                <h3>RAG Components</h3>
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Representation</th>
+                        <th>Meaning</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Process (P)</strong></td>
+                        <td>Circle</td>
+                        <td>A process in the system</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Resource Type (R)</strong></td>
+                        <td>Rectangle with dots</td>
+                        <td>A resource type (dots = instances)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Request Edge</strong></td>
+                        <td>Pi → Rj</td>
+                        <td>Process Pi is waiting for resource type Rj</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Assignment Edge</strong></td>
+                        <td>Rj → Pi</td>
+                        <td>An instance of Rj is allocated to Pi</td>
+                    </tr>
+                </table>
+
+                <h3>RAG and Deadlock Detection</h3>
+                <div class="info-box important">
+                    <div class="info-box-title">Key Rules</div>
+                    <ul>
+                        <li><strong>Single instance per resource type:</strong> If RAG contains a cycle, deadlock EXISTS.</li>
+                        <li><strong>Multiple instances per resource type:</strong> Cycle is necessary but not sufficient. Need further analysis.</li>
+                    </ul>
+                </div>
+
+                <h4>Example 1: RAG Without Deadlock</h4>
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: RAG Without Cycle</div>
+                    <svg width="350" height="180" viewBox="0 0 350 180">
+                        <!-- Processes -->
+                        <circle cx="60" cy="90" r="25" fill="#3182ce"/>
+                        <text x="60" y="95" text-anchor="middle" fill="white" font-weight="bold">P1</text>
+
+                        <circle cx="290" cy="90" r="25" fill="#3182ce"/>
+                        <text x="290" y="95" text-anchor="middle" fill="white" font-weight="bold">P2</text>
+
+                        <!-- Resource R1 with 2 instances -->
+                        <rect x="145" y="30" width="60" height="40" fill="#1a365d"/>
+                        <text x="175" y="50" text-anchor="middle" fill="white" font-weight="bold">R1</text>
+                        <circle cx="160" cy="60" r="5" fill="white"/>
+                        <circle cx="190" cy="60" r="5" fill="white"/>
+
+                        <!-- Resource R2 with 1 instance -->
+                        <rect x="145" y="110" width="60" height="40" fill="#1a365d"/>
+                        <text x="175" y="130" text-anchor="middle" fill="white" font-weight="bold">R2</text>
+                        <circle cx="175" cy="140" r="5" fill="white"/>
+
+                        <!-- R1 -> P1 -->
+                        <line x1="145" y1="50" x2="90" y2="80" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="90,80 100,78 98,88" fill="#1a365d"/>
+
+                        <!-- R2 -> P2 -->
+                        <line x1="205" y1="130" x2="265" y2="100" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="265,100 258,105 260,95" fill="#1a365d"/>
+
+                        <!-- P2 -> R1 (request) - but R1 has free instance -->
+                        <line x1="290" y1="65" x2="205" y2="50" stroke="#2c5282" stroke-width="2" stroke-dasharray="5,3"/>
+                        <polygon points="205,50 215,48 213,58" fill="#2c5282"/>
+                    </svg>
+                    <p style="margin-top: 10px; color: #276749; font-size: 0.9rem;">No cycle - P2 can get the second instance of R1</p>
+                </div>
+
+                <h4>Example 2: RAG With Cycle but No Deadlock</h4>
+                <p>When resources have multiple instances, a cycle doesn't guarantee deadlock:</p>
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Cycle Without Deadlock (Multiple Instances)</div>
+                    <svg width="400" height="200" viewBox="0 0 400 200">
+                        <!-- Processes -->
+                        <circle cx="60" cy="100" r="25" fill="#3182ce"/>
+                        <text x="60" y="105" text-anchor="middle" fill="white" font-weight="bold">P1</text>
+
+                        <circle cx="200" cy="40" r="25" fill="#3182ce"/>
+                        <text x="200" y="45" text-anchor="middle" fill="white" font-weight="bold">P2</text>
+
+                        <circle cx="340" cy="100" r="25" fill="#3182ce"/>
+                        <text x="340" y="105" text-anchor="middle" fill="white" font-weight="bold">P3</text>
+
+                        <!-- Resource R1 with 2 instances -->
+                        <rect x="115" y="130" width="70" height="40" fill="#1a365d"/>
+                        <text x="150" y="150" text-anchor="middle" fill="white" font-weight="bold">R1</text>
+                        <circle cx="135" cy="160" r="5" fill="white"/>
+                        <circle cx="165" cy="160" r="5" fill="white"/>
+
+                        <!-- Resource R2 with 2 instances -->
+                        <rect x="215" y="130" width="70" height="40" fill="#1a365d"/>
+                        <text x="250" y="150" text-anchor="middle" fill="white" font-weight="bold">R2</text>
+                        <circle cx="235" cy="160" r="5" fill="white"/>
+                        <circle cx="265" cy="160" r="5" fill="white"/>
+
+                        <!-- R1 -> P1 -->
+                        <line x1="130" y1="130" x2="75" y2="115" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="75,115 85,113 83,123" fill="#1a365d"/>
+
+                        <!-- R1 -> P2 -->
+                        <line x1="150" y1="130" x2="195" y2="70" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="195,70 190,80 200,78" fill="#1a365d"/>
+
+                        <!-- R2 -> P3 -->
+                        <line x1="270" y1="130" x2="325" y2="115" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="325,115 315,117 318,107" fill="#1a365d"/>
+
+                        <!-- P1 -> R2 -->
+                        <line x1="85" y1="110" x2="215" y2="145" stroke="#2c5282" stroke-width="2"/>
+                        <polygon points="215,145 205,143 208,153" fill="#2c5282"/>
+
+                        <!-- P3 -> R1 -->
+                        <line x1="315" y1="110" x2="185" y2="145" stroke="#2c5282" stroke-width="2"/>
+                        <polygon points="185,145 195,143 192,153" fill="#2c5282"/>
+                    </svg>
+                    <p style="margin-top: 10px; color: #276749; font-size: 0.9rem;">Cycle exists (P1→R2→P3→R1→P1), but P2 can finish and release R1, breaking potential deadlock</p>
+                </div>
+
+                <h3>Converting RAG to Wait-For Graph</h3>
+                <p>For single-instance resources, the RAG can be converted to a <strong>Wait-For Graph</strong>:</p>
+                <ul>
+                    <li>Remove resource nodes</li>
+                    <li>Add edge Pi → Pj if Pi is waiting for a resource held by Pj</li>
+                    <li>Cycle in wait-for graph indicates deadlock</li>
+                </ul>
+            </section>
+
+            <section id="deadlock-conditions">
+                <h2>Deadlock Characterization</h2>
+
+                <div class="info-box important">
+                    <div class="info-box-title">Four Necessary Conditions</div>
+                    <p>Deadlock can occur if and only if ALL FOUR conditions hold simultaneously:</p>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Condition</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>1. Mutual Exclusion</strong></td>
+                        <td>At least one resource must be held in non-sharable mode</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Hold and Wait</strong></td>
+                        <td>A process holding at least one resource is waiting to acquire additional resources held by other processes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. No Preemption</strong></td>
+                        <td>Resources cannot be forcibly taken from a process; they must be released voluntarily</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. Circular Wait</strong></td>
+                        <td>There exists a circular chain of processes, each waiting for a resource held by the next</td>
+                    </tr>
+                </table>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Memory Aid: MHNC</div>
+                    <p><strong>M</strong>utual exclusion, <strong>H</strong>old and wait, <strong>N</strong>o preemption, <strong>C</strong>ircular wait</p>
+                </div>
+            </section>
+
+            <section id="deadlock-prevention">
+                <h2>Deadlock Prevention</h2>
+
+                <p>Ensure at least one of the four necessary conditions cannot hold:</p>
+
+                <table>
+                    <tr>
+                        <th>Condition</th>
+                        <th>Prevention Strategy</th>
+                        <th>Drawback</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Mutual Exclusion</strong></td>
+                        <td>Make resources sharable (not always possible)</td>
+                        <td>Some resources are inherently non-sharable</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hold and Wait</strong></td>
+                        <td>Request all resources at once before execution</td>
+                        <td>Low resource utilization, starvation possible</td>
+                    </tr>
+                    <tr>
+                        <td><strong>No Preemption</strong></td>
+                        <td>If a process cannot get all resources, release what it holds</td>
+                        <td>Only applicable to resources whose state can be saved</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Circular Wait</strong></td>
+                        <td>Order resources; processes must request in increasing order</td>
+                        <td>May be inconvenient, doesn't prevent all deadlocks</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="deadlock-avoidance">
+                <h2>Deadlock Avoidance</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>Deadlock avoidance requires advance information about resource needs. The system grants requests only if the resulting state is <strong>safe</strong>.</p>
+                </div>
+
+                <h3>Safe State</h3>
+                <p>A state is <strong>safe</strong> if the system can allocate resources to each process in some order and still avoid deadlock. A safe sequence exists.</p>
+
+                <div class="info-box important">
+                    <div class="info-box-title">Key Concept</div>
+                    <p>If a system is in a safe state, no deadlock. If unsafe, deadlock is possible (but not certain). Avoidance algorithms ensure the system never enters an unsafe state.</p>
+                </div>
+            </section>
+
+            <section id="bankers">
+                <h2>Banker's Algorithm</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Banker's Algorithm</strong> is a deadlock avoidance algorithm that tests for safety by simulating allocation of maximum possible resources, then checking if a safe sequence exists.</p>
+                </div>
+
+                <h3>Data Structures (n processes, m resource types)</h3>
+                <table>
+                    <tr>
+                        <th>Structure</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Available[m]</strong></td>
+                        <td>Number of available instances of each resource</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Max[n][m]</strong></td>
+                        <td>Maximum demand of each process</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Allocation[n][m]</strong></td>
+                        <td>Currently allocated resources to each process</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Need[n][m]</strong></td>
+                        <td>Remaining resource need (Need = Max - Allocation)</td>
+                    </tr>
+                </table>
+
+                <h3>Safety Algorithm</h3>
+                <div class="algorithm">
+                    <div class="algorithm-title">Safety Algorithm</div>
+                    <pre><code>1. Let Work[m] = Available[m]
+   Let Finish[n] = false for all processes
+
+2. Find process i such that:
+   - Finish[i] = false
+   - Need[i] <= Work
+
+   If no such i exists, go to step 4
+
+3. Work = Work + Allocation[i]
+   Finish[i] = true
+   Go to step 2
+
+4. If Finish[i] = true for all i, system is in SAFE state
+   Otherwise, system is in UNSAFE state</code></pre>
+                </div>
+
+                <h3>Resource Request Algorithm</h3>
+                <div class="algorithm">
+                    <div class="algorithm-title">Resource Request Algorithm</div>
+                    <pre><code>Let Request[i] be the request vector for process Pi
+
+1. If Request[i] > Need[i], raise error (exceeded max claim)
+
+2. If Request[i] > Available, wait (resources not available)
+
+3. Pretend to allocate:
+   Available = Available - Request[i]
+   Allocation[i] = Allocation[i] + Request[i]
+   Need[i] = Need[i] - Request[i]
+
+4. Run Safety Algorithm
+   - If safe: Grant request (keep allocation)
+   - If unsafe: Deny request (restore old values, process waits)</code></pre>
+                </div>
+
+                <h3>Worked Example</h3>
+                <p>Consider 5 processes (P0-P4) and 3 resource types (A, B, C) with instances (10, 5, 7).</p>
+
+                <h4>Current State</h4>
+                <table>
+                    <tr>
+                        <th>Process</th>
+                        <th>Allocation (A B C)</th>
+                        <th>Max (A B C)</th>
+                        <th>Need (A B C)</th>
+                    </tr>
+                    <tr><td>P0</td><td>0 1 0</td><td>7 5 3</td><td>7 4 3</td></tr>
+                    <tr><td>P1</td><td>2 0 0</td><td>3 2 2</td><td>1 2 2</td></tr>
+                    <tr><td>P2</td><td>3 0 2</td><td>9 0 2</td><td>6 0 0</td></tr>
+                    <tr><td>P3</td><td>2 1 1</td><td>2 2 2</td><td>0 1 1</td></tr>
+                    <tr><td>P4</td><td>0 0 2</td><td>4 3 3</td><td>4 3 1</td></tr>
+                </table>
+
+                <p><strong>Available = (3, 3, 2)</strong></p>
+
+                <h4>Finding Safe Sequence</h4>
+                <p>Work = (3, 3, 2)</p>
+
+                <ol>
+                    <li><strong>Check P0:</strong> Need (7,4,3) > Work (3,3,2)? Yes. Cannot run.</li>
+                    <li><strong>Check P1:</strong> Need (1,2,2) <= Work (3,3,2)? Yes. Run P1.
+                        <br>Work = (3,3,2) + (2,0,0) = (5,3,2). Finish[1] = true.</li>
+                    <li><strong>Check P2:</strong> Need (6,0,0) > Work (5,3,2)? Yes. Cannot run.</li>
+                    <li><strong>Check P3:</strong> Need (0,1,1) <= Work (5,3,2)? Yes. Run P3.
+                        <br>Work = (5,3,2) + (2,1,1) = (7,4,3). Finish[3] = true.</li>
+                    <li><strong>Check P0:</strong> Need (7,4,3) <= Work (7,4,3)? Yes. Run P0.
+                        <br>Work = (7,4,3) + (0,1,0) = (7,5,3). Finish[0] = true.</li>
+                    <li><strong>Check P2:</strong> Need (6,0,0) <= Work (7,5,3)? Yes. Run P2.
+                        <br>Work = (7,5,3) + (3,0,2) = (10,5,5). Finish[2] = true.</li>
+                    <li><strong>Check P4:</strong> Need (4,3,1) <= Work (10,5,5)? Yes. Run P4.
+                        <br>Work = (10,5,5) + (0,0,2) = (10,5,7). Finish[4] = true.</li>
+                </ol>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Result</div>
+                    <p><strong>Safe Sequence: P1 -> P3 -> P0 -> P2 -> P4</strong></p>
+                    <p>System is in a SAFE state.</p>
+                </div>
+
+                <h4>Request Example</h4>
+                <p>P1 requests (1, 0, 2). Can it be granted?</p>
+
+                <ol>
+                    <li>Check: Request (1,0,2) <= Need[1] (1,2,2)? Yes.</li>
+                    <li>Check: Request (1,0,2) <= Available (3,3,2)? Yes.</li>
+                    <li>Pretend allocation:
+                        <ul>
+                            <li>Available = (3,3,2) - (1,0,2) = (2,3,0)</li>
+                            <li>Allocation[1] = (2,0,0) + (1,0,2) = (3,0,2)</li>
+                            <li>Need[1] = (1,2,2) - (1,0,2) = (0,2,0)</li>
+                        </ul>
+                    </li>
+                    <li>Run safety algorithm with new state... finds safe sequence.</li>
+                    <li><strong>Result: Grant request.</strong></li>
+                </ol>
+            </section>
+
+            <section id="bankers-examples">
+                <h2>More Banker's Algorithm Examples</h2>
+
+                <h3>Example 2: Unsafe State Detection</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>3 processes, 3 resource types. Total resources: A=9, B=3, C=6</p>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Process</th>
+                        <th>Allocation (A B C)</th>
+                        <th>Max (A B C)</th>
+                        <th>Need (A B C)</th>
+                    </tr>
+                    <tr><td>P0</td><td>4 0 1</td><td>7 3 3</td><td>3 3 2</td></tr>
+                    <tr><td>P1</td><td>2 2 1</td><td>4 2 2</td><td>2 0 1</td></tr>
+                    <tr><td>P2</td><td>2 0 2</td><td>6 2 4</td><td>4 2 2</td></tr>
+                </table>
+
+                <p><strong>Available = (9-8, 3-2, 6-4) = (1, 1, 2)</strong></p>
+
+                <h4>Safety Check</h4>
+                <p>Work = (1, 1, 2)</p>
+                <ul>
+                    <li><strong>P0:</strong> Need (3,3,2) > Work (1,1,2)? Yes (3>1, 3>1). Cannot run.</li>
+                    <li><strong>P1:</strong> Need (2,0,1) <= Work (1,1,2)? No (2>1). Cannot run.</li>
+                    <li><strong>P2:</strong> Need (4,2,2) <= Work (1,1,2)? No (4>1, 2>1). Cannot run.</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Result: UNSAFE STATE</div>
+                    <p>No process can be satisfied with available resources. If any process now requests resources, deadlock may occur.</p>
+                </div>
+
+                <h3>Example 3: Request That Would Lead to Unsafe State</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Using the safe state from the main example, can P4 request (3, 3, 0)?</p>
+                </div>
+
+                <p><strong>Check 1:</strong> Request (3,3,0) <= Need[4] (4,3,1)? Yes.</p>
+                <p><strong>Check 2:</strong> Request (3,3,0) <= Available (3,3,2)? Yes.</p>
+
+                <p><strong>Pretend allocation:</strong></p>
+                <ul>
+                    <li>Available = (3,3,2) - (3,3,0) = (0,0,2)</li>
+                    <li>Allocation[4] = (0,0,2) + (3,3,0) = (3,3,2)</li>
+                    <li>Need[4] = (4,3,1) - (3,3,0) = (1,0,1)</li>
+                </ul>
+
+                <p><strong>Safety check with new state:</strong></p>
+                <p>Work = (0,0,2)</p>
+                <ul>
+                    <li>P0: Need (7,4,3) > (0,0,2)? Yes. Cannot run.</li>
+                    <li>P1: Need (1,2,2) > (0,0,2)? Yes (1>0, 2>0). Cannot run.</li>
+                    <li>P2: Need (6,0,0) > (0,0,2)? Yes (6>0). Cannot run.</li>
+                    <li>P3: Need (0,1,1) > (0,0,2)? Yes (1>0). Cannot run.</li>
+                    <li>P4: Need (1,0,1) > (0,0,2)? Yes (1>0). Cannot run.</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Result: DENY REQUEST</div>
+                    <p>Granting P4's request would result in an unsafe state. P4 must wait.</p>
+                </div>
+
+                <h3>Example 4: Multiple Safe Sequences</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>2 processes, 2 resource types. Total: A=4, B=4</p>
+                    <table>
+                        <tr><th>Process</th><th>Alloc</th><th>Max</th><th>Need</th></tr>
+                        <tr><td>P0</td><td>1 1</td><td>2 2</td><td>1 1</td></tr>
+                        <tr><td>P1</td><td>1 1</td><td>2 2</td><td>1 1</td></tr>
+                    </table>
+                    <p>Available = (2, 2)</p>
+                </div>
+
+                <p><strong>Both processes can run!</strong></p>
+                <ul>
+                    <li>Safe Sequence 1: P0 → P1</li>
+                    <li>Safe Sequence 2: P1 → P0</li>
+                </ul>
+                <p>Multiple safe sequences can exist. Any one is valid.</p>
+            </section>
+
+            <section id="deadlock-detection">
+                <h2>Deadlock Detection</h2>
+
+                <p>If prevention/avoidance not used, allow deadlocks and detect them periodically:</p>
+
+                <h3>Wait-For Graph (Single Instance Resources)</h3>
+                <p>Variant of resource allocation graph. Edge Pi -> Pj means Pi is waiting for Pj. Deadlock exists if and only if there is a cycle.</p>
+
+                <h3>Detection Algorithm (Multiple Instances)</h3>
+                <p>Similar to Banker's safety algorithm. Uses Available, Allocation, and Request matrices.</p>
+
+                <div class="algorithm">
+                    <div class="algorithm-title">Detection Algorithm</div>
+                    <pre><code>1. Let Work = Available
+   Let Finish[i] = false if Allocation[i] != 0, else true
+
+2. Find i such that:
+   - Finish[i] = false
+   - Request[i] <= Work
+
+3. If found:
+   Work = Work + Allocation[i]
+   Finish[i] = true
+   Go to step 2
+
+4. If Finish[i] = false for some i, those processes are deadlocked</code></pre>
+                </div>
+            </section>
+
+            <section id="deadlock-recovery">
+                <h2>Recovery from Deadlock</h2>
+
+                <h3>Process Termination</h3>
+                <ul>
+                    <li><strong>Abort all deadlocked processes:</strong> Expensive, loses all work</li>
+                    <li><strong>Abort one at a time:</strong> Abort and check if deadlock resolved; repeat</li>
+                </ul>
+
+                <h3>Resource Preemption</h3>
+                <ul>
+                    <li><strong>Select victim:</strong> Choose which process to preempt (minimize cost)</li>
+                    <li><strong>Rollback:</strong> Return process to safe state, restart</li>
+                    <li><strong>Starvation:</strong> Same process may be repeatedly chosen; include count in cost factor</li>
+                </ul>
+
+                <h3>When to Run Detection Algorithm?</h3>
+                <table>
+                    <tr>
+                        <th>Approach</th>
+                        <th>When</th>
+                        <th>Trade-off</th>
+                    </tr>
+                    <tr>
+                        <td>On every request</td>
+                        <td>Each time a resource is requested</td>
+                        <td>High overhead, immediate detection</td>
+                    </tr>
+                    <tr>
+                        <td>Periodically</td>
+                        <td>At fixed time intervals</td>
+                        <td>Moderate overhead, delayed detection</td>
+                    </tr>
+                    <tr>
+                        <td>On CPU utilization drop</td>
+                        <td>When CPU utilization falls below threshold</td>
+                        <td>Triggered by symptom, may miss some</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="deadlock-examples">
+                <h2>Deadlock Worked Examples</h2>
+
+                <h3>Example 1: Identifying Deadlock Conditions</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>In each scenario, identify which deadlock conditions are present:</p>
+                </div>
+
+                <h4>Scenario A: Traffic Intersection</h4>
+                <p>Four cars arrive at a 4-way intersection simultaneously. Each needs to cross and waits for the car on its right to go first.</p>
+                <ul>
+                    <li><strong>Mutual Exclusion:</strong> ✓ Only one car can occupy intersection space at a time</li>
+                    <li><strong>Hold and Wait:</strong> ✓ Each car holds its position and waits for right-of-way</li>
+                    <li><strong>No Preemption:</strong> ✓ Can't force a car to back up</li>
+                    <li><strong>Circular Wait:</strong> ✓ Car 1 waits for 2, 2 for 3, 3 for 4, 4 for 1</li>
+                </ul>
+                <p><strong>Result: DEADLOCK possible (all 4 conditions met)</strong></p>
+
+                <h4>Scenario B: Database Locks</h4>
+                <p>Transaction T1 holds lock on Table A, requests lock on Table B. Transaction T2 holds lock on Table B, requests lock on Table A. Locks can be preempted (forced release with rollback).</p>
+                <ul>
+                    <li><strong>Mutual Exclusion:</strong> ✓ Exclusive locks</li>
+                    <li><strong>Hold and Wait:</strong> ✓ Each holds one, requests another</li>
+                    <li><strong>No Preemption:</strong> ✗ Locks CAN be preempted</li>
+                    <li><strong>Circular Wait:</strong> ✓ T1 → B → T2 → A → T1</li>
+                </ul>
+                <p><strong>Result: NO DEADLOCK (No Preemption condition broken)</strong></p>
+
+                <h3>Example 2: Deadlock Detection Algorithm</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>5 processes, 3 resource types. Available = (0, 0, 0)</p>
+                    <table>
+                        <tr><th>Process</th><th>Allocation</th><th>Request</th></tr>
+                        <tr><td>P0</td><td>0 1 0</td><td>0 0 0</td></tr>
+                        <tr><td>P1</td><td>2 0 0</td><td>2 0 2</td></tr>
+                        <tr><td>P2</td><td>3 0 3</td><td>0 0 0</td></tr>
+                        <tr><td>P3</td><td>2 1 1</td><td>1 0 0</td></tr>
+                        <tr><td>P4</td><td>0 0 2</td><td>0 0 2</td></tr>
+                    </table>
+                </div>
+
+                <p><strong>Detection Algorithm:</strong></p>
+                <p>Initially: Work = (0,0,0), Finish = [false, false, false, false, false]</p>
+
+                <ol>
+                    <li><strong>P0:</strong> Request (0,0,0) <= Work (0,0,0)? Yes.
+                        <br>Work = (0,0,0) + (0,1,0) = (0,1,0). Finish[0] = true.</li>
+                    <li><strong>P1:</strong> Request (2,0,2) <= Work (0,1,0)? No (2>0). Skip.</li>
+                    <li><strong>P2:</strong> Request (0,0,0) <= Work (0,1,0)? Yes.
+                        <br>Work = (0,1,0) + (3,0,3) = (3,1,3). Finish[2] = true.</li>
+                    <li><strong>P3:</strong> Request (1,0,0) <= Work (3,1,3)? Yes.
+                        <br>Work = (3,1,3) + (2,1,1) = (5,2,4). Finish[3] = true.</li>
+                    <li><strong>P4:</strong> Request (0,0,2) <= Work (5,2,4)? Yes.
+                        <br>Work = (5,2,4) + (0,0,2) = (5,2,6). Finish[4] = true.</li>
+                    <li><strong>P1:</strong> Request (2,0,2) <= Work (5,2,6)? Yes.
+                        <br>Work = (5,2,6) + (2,0,0) = (7,2,6). Finish[1] = true.</li>
+                </ol>
+
+                <p><strong>Result:</strong> All Finish[i] = true. No deadlock!</p>
+
+                <h3>Example 3: Deadlock Prevention - Resource Ordering</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>System has resources R1, R2, R3 (assigned order 1, 2, 3). Process P needs R3, then R1. How should P request to prevent circular wait?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <p>Under resource ordering, processes must request resources in increasing order.</p>
+                <ul>
+                    <li>P needs R1 and R3</li>
+                    <li>Order: R1 (1) < R3 (3)</li>
+                    <li>P must request R1 first, then R3</li>
+                </ul>
+                <p>This prevents circular wait because all processes follow the same order.</p>
+
+                <h3>Example 4: Comparing Prevention Strategies</h3>
+                <table>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Resource Utilization</th>
+                        <th>Throughput</th>
+                        <th>Implementation</th>
+                    </tr>
+                    <tr>
+                        <td>Prevent Mutual Exclusion</td>
+                        <td>N/A (usually impossible)</td>
+                        <td>N/A</td>
+                        <td>Rarely possible</td>
+                    </tr>
+                    <tr>
+                        <td>Prevent Hold and Wait</td>
+                        <td>Low</td>
+                        <td>Low</td>
+                        <td>Request all at once</td>
+                    </tr>
+                    <tr>
+                        <td>Allow Preemption</td>
+                        <td>Moderate</td>
+                        <td>Moderate</td>
+                        <td>Complex (rollback needed)</td>
+                    </tr>
+                    <tr>
+                        <td>Resource Ordering</td>
+                        <td>High</td>
+                        <td>High</td>
+                        <td>Simple (enforce order)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="summary" class="exam-section">
+                <h2>Unit III Summary</h2>
+
+                <h3>Key Formulas</h3>
+                <div class="formula">
+                    Turnaround Time = Completion Time - Arrival Time
+                </div>
+                <div class="formula">
+                    Waiting Time = Turnaround Time - Burst Time
+                </div>
+                <div class="formula">
+                    Response Time = First Response Time - Arrival Time
+                </div>
+                <div class="formula">
+                    Need[i] = Max[i] - Allocation[i]
+                </div>
+                <div class="formula">
+                    Available = Total Resources - Sum of Allocated Resources
+                </div>
+
+                <h3>Key Definitions</h3>
+                <ul>
+                    <li><strong>Starvation:</strong> Process waits indefinitely due to priority</li>
+                    <li><strong>Convoy Effect:</strong> Short processes wait behind long one (FCFS)</li>
+                    <li><strong>Aging:</strong> Gradually increase priority of waiting processes</li>
+                    <li><strong>Safe State:</strong> System can complete all processes without deadlock</li>
+                    <li><strong>Dispatch Latency:</strong> Time for dispatcher to stop one process and start another</li>
+                    <li><strong>Context Switch:</strong> Saving and restoring process state</li>
+                    <li><strong>Deadlock:</strong> Circular wait where no process can proceed</li>
+                    <li><strong>MLFQ:</strong> Queue system where processes move based on behavior</li>
+                </ul>
+
+                <h3>Algorithm Summary Table</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Type</th>
+                        <th>Key Feature</th>
+                        <th>Drawback</th>
+                    </tr>
+                    <tr>
+                        <td>FCFS</td>
+                        <td>Non-preemptive</td>
+                        <td>Simple, fair</td>
+                        <td>Convoy effect</td>
+                    </tr>
+                    <tr>
+                        <td>SJF</td>
+                        <td>Non-preemptive</td>
+                        <td>Optimal avg waiting</td>
+                        <td>Starvation, needs burst prediction</td>
+                    </tr>
+                    <tr>
+                        <td>SRTF</td>
+                        <td>Preemptive</td>
+                        <td>Best avg waiting</td>
+                        <td>High overhead, starvation</td>
+                    </tr>
+                    <tr>
+                        <td>Priority</td>
+                        <td>Either</td>
+                        <td>Important jobs first</td>
+                        <td>Starvation (use aging)</td>
+                    </tr>
+                    <tr>
+                        <td>Round Robin</td>
+                        <td>Preemptive</td>
+                        <td>Fair, good response</td>
+                        <td>High waiting for long jobs</td>
+                    </tr>
+                    <tr>
+                        <td>MLFQ</td>
+                        <td>Preemptive</td>
+                        <td>Adapts to behavior</td>
+                        <td>Complex parameters</td>
+                    </tr>
+                </table>
+
+                <h3>Frequently Asked Exam Questions</h3>
+                <div class="exam-question">
+                    <strong>Q1:</strong> Explain SJF scheduling with preemption (SRTF). Solve a numerical example with Gantt chart showing arrival times. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q2:</strong> Explain Round Robin scheduling. What is the effect of time quantum on performance? Solve an example. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q3:</strong> State and explain the four necessary conditions for deadlock. How can each be prevented? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q4:</strong> Explain Banker's Algorithm with a complete worked example. Check if a given request can be granted. [10-12 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q5:</strong> Compare FCFS, SJF, Priority, and Round Robin scheduling algorithms with examples. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q6:</strong> Explain the concept of safe state and unsafe state. How does the Banker's Algorithm determine safety? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q7:</strong> What is a Resource Allocation Graph? How is it used to detect deadlock? Give examples. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q8:</strong> Explain Multilevel Feedback Queue (MLFQ) scheduling. How does it prevent starvation? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q9:</strong> Compare deadlock prevention, avoidance, and detection strategies. When is each appropriate? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q10:</strong> Define context switching. What information is saved? What factors affect context switch time? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q11:</strong> Differentiate between preemptive and non-preemptive scheduling. Give examples of each. [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q12:</strong> Explain the deadlock detection algorithm for multiple instances of each resource type. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q13:</strong> What is the convoy effect? Which scheduling algorithm causes it and how can it be avoided? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q14:</strong> Compare long-term, short-term, and medium-term schedulers. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q15:</strong> Explain priority scheduling. What is starvation and how does aging solve it? [5-6 marks]
+                </div>
+
+                <h3>Common Student Mistakes</h3>
+                <ul>
+                    <li>Forgetting to consider arrival time in scheduling problems</li>
+                    <li>Incorrect Gantt chart when processes arrive at different times</li>
+                    <li>Confusing Need with Request in Banker's Algorithm</li>
+                    <li>Not checking if Request <= Need before checking Request <= Available</li>
+                    <li>Calculating waiting time incorrectly for preempted processes (must sum all waiting periods)</li>
+                    <li>Confusing safe state with no-deadlock state (unsafe doesn't mean deadlock exists)</li>
+                    <li>Forgetting that SRTF requires checking remaining time, not original burst</li>
+                    <li>In Round Robin, not correctly tracking the ready queue order when processes arrive</li>
+                    <li>Forgetting that cycle in RAG means deadlock only for single-instance resources</li>
+                    <li>Mixing up the four deadlock conditions (especially Hold-and-Wait vs No Preemption)</li>
+                    <li>Not adding released resources back to Work in safety algorithm</li>
+                    <li>Forgetting the MHNC mnemonic for deadlock conditions</li>
+                </ul>
+
+                <div class="summary-box">
+                    <h3>If You Remember Only 5 Things...</h3>
+                    <ol>
+                        <li><strong>FCFS:</strong> Simple but convoy effect; SJF minimizes average waiting time</li>
+                        <li><strong>Round Robin:</strong> Fair for time-sharing; quantum too small = overhead, too large = FCFS</li>
+                        <li><strong>Deadlock conditions (MHNC):</strong> Mutual exclusion, Hold-and-wait, No preemption, Circular wait - ALL must hold</li>
+                        <li><strong>Safe state:</strong> Can complete all processes; use Banker's Safety Algorithm to check</li>
+                        <li><strong>Banker's key formulas:</strong> Need = Max - Allocation; check Request <= Need <= Available</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="unit-nav">
+                <a href="unit2.html">Previous: Unit II</a>
+                <a href="unit4.html">Next: Unit IV - Memory Management</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

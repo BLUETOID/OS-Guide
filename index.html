@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operating Systems - Complete Study Guide</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="unit1.html">Unit I</a></li>
+                    <li><a href="unit2.html">Unit II</a></li>
+                    <li><a href="unit3.html">Unit III</a></li>
+                    <li><a href="unit4.html">Unit IV</a></li>
+                    <li><a href="unit5.html">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Getting Started</div>
+                <ul>
+                    <li><a href="#prerequisites">Prerequisites</a></li>
+                    <li><a href="#roadmap">Course Roadmap</a></li>
+                    <li><a href="#how-to-study">How to Study</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Units</div>
+                <ul>
+                    <li><a href="unit1.html">Unit I: Introduction to OS</a></li>
+                    <li><a href="unit2.html">Unit II: Concurrent Processes</a></li>
+                    <li><a href="unit3.html">Unit III: CPU Scheduling & Deadlocks</a></li>
+                    <li><a href="unit4.html">Unit IV: Memory Management</a></li>
+                    <li><a href="unit5.html">Unit V: I/O & File Systems</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Operating Systems - Complete Study Guide</h1>
+
+            <p>Welcome to the comprehensive Operating Systems study guide. This resource is designed to help you master OS concepts for your semester examinations. The content follows your syllabus exactly, covering all five units with detailed explanations, diagrams, solved examples, and exam-focused materials.</p>
+
+            <section id="prerequisites">
+                <h2>Prerequisites</h2>
+                <p>Before beginning this course, you should have a solid understanding of the following foundational concepts:</p>
+
+                <h3>1. C Programming Basics</h3>
+                <p>Operating systems concepts are often illustrated using C code. You should be familiar with:</p>
+                <ul>
+                    <li><strong>Variables and Data Types:</strong> int, char, pointers, arrays</li>
+                    <li><strong>Control Structures:</strong> if-else, while, for loops</li>
+                    <li><strong>Functions:</strong> Function declaration, definition, and calling conventions</li>
+                    <li><strong>Pointers:</strong> Memory addresses, pointer arithmetic, pointer to functions</li>
+                    <li><strong>Structures:</strong> Defining and using struct for complex data types</li>
+                </ul>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Why C?</div>
+                    <p>Most operating systems (Linux, Windows kernel, macOS) are written in C. Understanding C helps you comprehend how OS concepts are actually implemented at the system level.</p>
+                </div>
+
+                <h3>2. Process and Memory Basics</h3>
+                <p>A preliminary understanding of these concepts will help:</p>
+                <ul>
+                    <li><strong>Program vs Process:</strong> A program is static code on disk; a process is a program in execution</li>
+                    <li><strong>Memory Layout:</strong> Stack, heap, data segment, code segment</li>
+                    <li><strong>Execution:</strong> How the CPU fetches and executes instructions</li>
+                </ul>
+
+                <h3>3. Binary and Hexadecimal Representation</h3>
+                <p>Memory addresses and system operations frequently use these number systems:</p>
+                <ul>
+                    <li><strong>Binary (Base 2):</strong> Used for bit-level operations, flags, and permissions</li>
+                    <li><strong>Hexadecimal (Base 16):</strong> Compact representation of memory addresses</li>
+                    <li><strong>Conversions:</strong> Decimal to binary, binary to hex, and vice versa</li>
+                </ul>
+
+                <table>
+                    <tr>
+                        <th>Decimal</th>
+                        <th>Binary</th>
+                        <th>Hexadecimal</th>
+                    </tr>
+                    <tr><td>0</td><td>0000</td><td>0</td></tr>
+                    <tr><td>10</td><td>1010</td><td>A</td></tr>
+                    <tr><td>15</td><td>1111</td><td>F</td></tr>
+                    <tr><td>255</td><td>11111111</td><td>FF</td></tr>
+                    <tr><td>4096</td><td>1000000000000</td><td>1000</td></tr>
+                </table>
+
+                <h3>4. Basic Computer Organization</h3>
+                <p>Understanding hardware components helps contextualize OS functions:</p>
+                <ul>
+                    <li><strong>CPU:</strong> Arithmetic Logic Unit (ALU), Control Unit, Registers</li>
+                    <li><strong>Memory Hierarchy:</strong> Registers, Cache (L1, L2, L3), RAM, Secondary Storage</li>
+                    <li><strong>I/O Devices:</strong> Keyboard, mouse, disk, network interface</li>
+                    <li><strong>Bus System:</strong> Data bus, address bus, control bus</li>
+                    <li><strong>Interrupts:</strong> Hardware and software interrupts, interrupt handling</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Basic Computer Organization</div>
+                    <svg width="500" height="300" viewBox="0 0 500 300">
+                        <!-- CPU -->
+                        <rect x="180" y="20" width="140" height="100" fill="#1a365d" stroke="#1a365d" stroke-width="2"/>
+                        <text x="250" y="55" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+                        <text x="250" y="80" text-anchor="middle" fill="white" font-size="12">ALU | CU | Registers</text>
+
+                        <!-- Memory -->
+                        <rect x="50" y="160" width="120" height="60" fill="#2c5282" stroke="#2c5282" stroke-width="2"/>
+                        <text x="110" y="195" text-anchor="middle" fill="white" font-weight="bold">Main Memory</text>
+
+                        <!-- I/O -->
+                        <rect x="330" y="160" width="120" height="60" fill="#2c5282" stroke="#2c5282" stroke-width="2"/>
+                        <text x="390" y="195" text-anchor="middle" fill="white" font-weight="bold">I/O Devices</text>
+
+                        <!-- System Bus -->
+                        <rect x="50" y="250" width="400" height="30" fill="#3182ce" stroke="#3182ce" stroke-width="2"/>
+                        <text x="250" y="270" text-anchor="middle" fill="white" font-weight="bold">System Bus (Data | Address | Control)</text>
+
+                        <!-- Arrows -->
+                        <line x1="250" y1="120" x2="250" y2="250" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="110" y1="220" x2="110" y2="250" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="390" y1="220" x2="390" y2="250" stroke="#1a365d" stroke-width="2"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="roadmap">
+                <h2>Course Roadmap</h2>
+                <p>This course follows a logical progression where each unit builds upon concepts from previous units:</p>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Learning Flow</div>
+                    <svg width="600" height="120" viewBox="0 0 600 120">
+                        <!-- Boxes -->
+                        <rect x="10" y="40" width="80" height="40" fill="#1a365d"/>
+                        <text x="50" y="65" text-anchor="middle" fill="white" font-size="11">OS Overview</text>
+
+                        <rect x="110" y="40" width="80" height="40" fill="#2c5282"/>
+                        <text x="150" y="65" text-anchor="middle" fill="white" font-size="11">Processes</text>
+
+                        <rect x="210" y="40" width="80" height="40" fill="#3182ce"/>
+                        <text x="250" y="65" text-anchor="middle" fill="white" font-size="11">Scheduling</text>
+
+                        <rect x="310" y="40" width="80" height="40" fill="#2c5282"/>
+                        <text x="350" y="65" text-anchor="middle" fill="white" font-size="11">Deadlocks</text>
+
+                        <rect x="410" y="40" width="80" height="40" fill="#1a365d"/>
+                        <text x="450" y="65" text-anchor="middle" fill="white" font-size="11">Memory</text>
+
+                        <rect x="510" y="40" width="80" height="40" fill="#2c5282"/>
+                        <text x="550" y="58" text-anchor="middle" fill="white" font-size="10">I/O & File</text>
+                        <text x="550" y="72" text-anchor="middle" fill="white" font-size="10">Systems</text>
+
+                        <!-- Arrows -->
+                        <polygon points="95,60 105,55 105,65" fill="#1a365d"/>
+                        <polygon points="195,60 205,55 205,65" fill="#1a365d"/>
+                        <polygon points="295,60 305,55 305,65" fill="#1a365d"/>
+                        <polygon points="395,60 405,55 405,65" fill="#1a365d"/>
+                        <polygon points="495,60 505,55 505,65" fill="#1a365d"/>
+
+                        <!-- Unit Labels -->
+                        <text x="50" y="100" text-anchor="middle" fill="#4a5568" font-size="10">Unit I</text>
+                        <text x="150" y="100" text-anchor="middle" fill="#4a5568" font-size="10">Unit II</text>
+                        <text x="300" y="100" text-anchor="middle" fill="#4a5568" font-size="10">Unit III</text>
+                        <text x="450" y="100" text-anchor="middle" fill="#4a5568" font-size="10">Unit IV</text>
+                        <text x="550" y="100" text-anchor="middle" fill="#4a5568" font-size="10">Unit V</text>
+                    </svg>
+                </div>
+
+                <h3>Unit Dependencies Explained</h3>
+
+                <table>
+                    <tr>
+                        <th>Unit</th>
+                        <th>Topic</th>
+                        <th>Builds Upon</th>
+                        <th>Leads To</th>
+                    </tr>
+                    <tr>
+                        <td>Unit I</td>
+                        <td>Introduction to OS</td>
+                        <td>Computer organization basics</td>
+                        <td>Understanding of OS structure for all subsequent units</td>
+                    </tr>
+                    <tr>
+                        <td>Unit II</td>
+                        <td>Concurrent Processes</td>
+                        <td>Process concept from Unit I</td>
+                        <td>Synchronization concepts needed for scheduling</td>
+                    </tr>
+                    <tr>
+                        <td>Unit III</td>
+                        <td>CPU Scheduling & Deadlocks</td>
+                        <td>Process states, concurrency from Unit II</td>
+                        <td>Resource allocation concepts for memory management</td>
+                    </tr>
+                    <tr>
+                        <td>Unit IV</td>
+                        <td>Memory Management</td>
+                        <td>Process address space, scheduling</td>
+                        <td>Virtual memory concepts for file system caching</td>
+                    </tr>
+                    <tr>
+                        <td>Unit V</td>
+                        <td>I/O & File Systems</td>
+                        <td>Memory management, buffering</td>
+                        <td>Complete OS understanding</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="how-to-study">
+                <h2>How to Study This Subject</h2>
+                <p>Operating Systems requires a balanced approach combining conceptual understanding, numerical practice, and selective memorization.</p>
+
+                <h3>Topics Requiring Deep Understanding</h3>
+                <p>These topics require you to understand the "why" behind the concepts:</p>
+                <ul>
+                    <li><strong>Process synchronization:</strong> Why mutual exclusion is needed, how semaphores work</li>
+                    <li><strong>Deadlock conditions:</strong> Understanding all four necessary conditions</li>
+                    <li><strong>Virtual memory:</strong> Why it exists, how address translation works</li>
+                    <li><strong>Page replacement logic:</strong> How each algorithm decides which page to evict</li>
+                    <li><strong>Critical section problem:</strong> Requirements and why simple solutions fail</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Study Tip</div>
+                    <p>For understanding-based topics, always ask: "What problem does this solve?" and "What would happen without this mechanism?"</p>
+                </div>
+
+                <h3>Topics Requiring Numerical Practice</h3>
+                <p>These topics frequently appear as calculation problems in exams:</p>
+
+                <table>
+                    <tr>
+                        <th>Topic</th>
+                        <th>Type of Calculation</th>
+                        <th>Practice Focus</th>
+                    </tr>
+                    <tr>
+                        <td>CPU Scheduling</td>
+                        <td>Average waiting time, turnaround time, Gantt charts</td>
+                        <td>FCFS, SJF, Round Robin with different time quanta</td>
+                    </tr>
+                    <tr>
+                        <td>Banker's Algorithm</td>
+                        <td>Safe sequence determination, resource request handling</td>
+                        <td>Matrix operations, safety algorithm steps</td>
+                    </tr>
+                    <tr>
+                        <td>Page Replacement</td>
+                        <td>Page fault count, hit ratio</td>
+                        <td>FIFO, LRU, Optimal with different reference strings</td>
+                    </tr>
+                    <tr>
+                        <td>Disk Scheduling</td>
+                        <td>Total head movement, seek sequence</td>
+                        <td>FCFS, SSTF, SCAN, C-SCAN, LOOK</td>
+                    </tr>
+                    <tr>
+                        <td>Memory Allocation</td>
+                        <td>Internal/external fragmentation, address translation</td>
+                        <td>Paging address calculation, segmentation</td>
+                    </tr>
+                </table>
+
+                <div class="info-box important">
+                    <div class="info-box-title">Important</div>
+                    <p>Numerical problems often carry 8-10 marks in exams. Practice at least 5-10 problems of each type. Pay attention to edge cases and different variations.</p>
+                </div>
+
+                <h3>Topics Requiring Memorization</h3>
+                <p>Some topics require you to remember specific definitions, differences, or sequences:</p>
+                <ul>
+                    <li><strong>Definitions:</strong> Operating system, process, thread, deadlock, thrashing</li>
+                    <li><strong>OS Classification:</strong> Types and their characteristics</li>
+                    <li><strong>PCB Contents:</strong> All fields in Process Control Block</li>
+                    <li><strong>Comparison Tables:</strong> Monolithic vs Microkernel, Paging vs Segmentation</li>
+                    <li><strong>Algorithm Steps:</strong> Peterson's solution, Banker's algorithm sequence</li>
+                    <li><strong>RAID Levels:</strong> RAID 0, 1, 5, 6 characteristics</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Memorization Strategy</div>
+                    <p>Create comparison tables and mnemonics. For example, deadlock conditions can be remembered as "MHNC" - Mutual exclusion, Hold and wait, No preemption, Circular wait.</p>
+                </div>
+
+                <h3>Recommended Study Order</h3>
+                <ol>
+                    <li><strong>First Pass:</strong> Read through all units once to get an overview</li>
+                    <li><strong>Second Pass:</strong> Study each unit in depth, solve examples</li>
+                    <li><strong>Practice:</strong> Solve previous year questions unit-wise</li>
+                    <li><strong>Revision:</strong> Use the end-of-unit summaries for quick revision</li>
+                    <li><strong>Mock Tests:</strong> Attempt full-length practice papers under timed conditions</li>
+                </ol>
+            </section>
+
+            <div class="unit-nav">
+                <span></span>
+                <a href="unit1.html">Start with Unit I: Introduction to OS</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit II: Concurrent Processes</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="unit1.html">Unit I</a></li>
+                    <li><a href="unit2.html" class="active">Unit II</a></li>
+                    <li><a href="unit3.html">Unit III</a></li>
+                    <li><a href="unit4.html">Unit IV</a></li>
+                    <li><a href="unit5.html">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Unit II Contents</div>
+                <ul>
+                    <li><a href="#process-concept">Process Concept</a></li>
+                    <li><a href="#process-states">Process States</a></li>
+                    <li><a href="#pcb">Process Control Block</a></li>
+                    <li><a href="#context-switch">Context Switching</a></li>
+                    <li><a href="#concurrency">Principle of Concurrency</a></li>
+                    <li><a href="#producer-consumer">Producer-Consumer Problem</a></li>
+                    <li><a href="#mutual-exclusion">Mutual Exclusion</a></li>
+                    <li><a href="#critical-section">Critical Section Problem</a></li>
+                    <li><a href="#software-solutions">Software Solutions</a></li>
+                    <li class="sub-item"><a href="#dekker">Dekker's Algorithm</a></li>
+                    <li class="sub-item"><a href="#peterson">Peterson's Algorithm</a></li>
+                    <li class="sub-item"><a href="#bakery">Bakery Algorithm</a></li>
+                    <li><a href="#hardware-solutions">Hardware Solutions</a></li>
+                    <li class="sub-item"><a href="#test-and-set">Test-and-Set</a></li>
+                    <li class="sub-item"><a href="#compare-swap">Compare-and-Swap</a></li>
+                    <li><a href="#semaphores">Semaphores</a></li>
+                    <li><a href="#monitors">Monitors</a></li>
+                    <li><a href="#classic-problems">Classic Sync Problems</a></li>
+                    <li class="sub-item"><a href="#dining-philosophers">Dining Philosophers</a></li>
+                    <li class="sub-item"><a href="#readers-writers">Readers-Writers</a></li>
+                    <li class="sub-item"><a href="#sleeping-barber">Sleeping Barber</a></li>
+                    <li><a href="#ipc">Inter-Process Communication</a></li>
+                    <li><a href="#examples">Worked Examples</a></li>
+                    <li><a href="#summary">Unit Summary</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Unit II: Concurrent Processes</h1>
+
+            <section id="process-concept">
+                <h2>Process Concept</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>process</strong> is a program in execution. It includes the program code, current activity (program counter, registers), stack, data section, and heap.</p>
+                </div>
+
+                <h3>Program vs Process</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Program</th>
+                        <th>Process</th>
+                    </tr>
+                    <tr>
+                        <td>Nature</td>
+                        <td>Passive entity (file on disk)</td>
+                        <td>Active entity (executing)</td>
+                    </tr>
+                    <tr>
+                        <td>Resources</td>
+                        <td>None (just code)</td>
+                        <td>CPU, memory, I/O, files</td>
+                    </tr>
+                    <tr>
+                        <td>State</td>
+                        <td>Static</td>
+                        <td>Dynamic (running, waiting, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td>Lifetime</td>
+                        <td>Permanent (until deleted)</td>
+                        <td>Temporary (until termination)</td>
+                    </tr>
+                </table>
+
+                <h3>Process Memory Layout</h3>
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Process Address Space</div>
+                    <div class="memory-layout">
+                        <div class="memory-block" style="background-color: #1a365d; color: white;">Stack (grows downward)</div>
+                        <div class="memory-block memory-free" style="height: 60px;">Free Space</div>
+                        <div class="memory-block" style="background-color: #3182ce; color: white;">Heap (grows upward)</div>
+                        <div class="memory-block" style="background-color: #2c5282; color: white;">Data (global variables)</div>
+                        <div class="memory-block" style="background-color: #1a365d; color: white;">Text (program code)</div>
+                    </div>
+                </div>
+
+                <ul>
+                    <li><strong>Text Section:</strong> Contains the executable code (read-only)</li>
+                    <li><strong>Data Section:</strong> Global and static variables (initialized and uninitialized)</li>
+                    <li><strong>Heap:</strong> Dynamically allocated memory (malloc, new) - grows upward</li>
+                    <li><strong>Stack:</strong> Local variables, function parameters, return addresses - grows downward</li>
+                </ul>
+
+                <h3>Process Creation</h3>
+                <p>A process can create new processes using system calls. The creating process is called the <strong>parent</strong>, and the new process is called the <strong>child</strong>.</p>
+
+                <h4>Reasons for Process Creation</h4>
+                <ul>
+                    <li><strong>System initialization:</strong> Background processes and daemons</li>
+                    <li><strong>User request:</strong> New program execution (clicking an icon)</li>
+                    <li><strong>Batch job initiation:</strong> Scheduled job starts</li>
+                    <li><strong>Process spawning:</strong> Parent creates child to perform a task</li>
+                </ul>
+
+                <h4>Resource Sharing Options</h4>
+                <table>
+                    <tr>
+                        <th>Option</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>Parent and child share all resources</td>
+                        <td>Threads share everything</td>
+                    </tr>
+                    <tr>
+                        <td>Child shares subset of parent's resources</td>
+                        <td>Common in Unix fork()</td>
+                    </tr>
+                    <tr>
+                        <td>Parent and child share no resources</td>
+                        <td>Complete isolation</td>
+                    </tr>
+                </table>
+
+                <h4>Execution Options</h4>
+                <ul>
+                    <li><strong>Parent and child execute concurrently</strong> (Unix default after fork)</li>
+                    <li><strong>Parent waits until child terminates</strong> (using wait() system call)</li>
+                </ul>
+
+                <h3>Process Termination</h3>
+                <p>A process terminates when it finishes executing its final statement and asks the OS to delete it using the <code>exit()</code> system call.</p>
+
+                <h4>Reasons for Process Termination</h4>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Cause</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Normal exit</strong></td>
+                        <td>Work completed successfully</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error exit</strong></td>
+                        <td>Fatal error (e.g., file not found)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fatal error</strong></td>
+                        <td>Illegal instruction, segmentation fault</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Killed by another process</strong></td>
+                        <td>kill() system call, parent termination</td>
+                    </tr>
+                </table>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Zombie and Orphan Processes</div>
+                    <p><strong>Zombie Process:</strong> A process that has completed execution but still has an entry in the process table (parent hasn't read exit status). Also called defunct process.</p>
+                    <p><strong>Orphan Process:</strong> A process whose parent has terminated. Orphans are adopted by init process (PID 1).</p>
+                </div>
+            </section>
+
+            <section id="process-states">
+                <h2>Process States</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A process passes through various <strong>states</strong> from its creation to termination. The state of a process indicates its current activity.</p>
+                </div>
+
+                <h3>Five-State Process Model</h3>
+
+                <table>
+                    <tr>
+                        <th>State</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>New</strong></td>
+                        <td>Process is being created</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ready</strong></td>
+                        <td>Process is waiting to be assigned to a processor</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Running</strong></td>
+                        <td>Instructions are being executed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Waiting (Blocked)</strong></td>
+                        <td>Process is waiting for some event (I/O completion, signal)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Terminated</strong></td>
+                        <td>Process has finished execution</td>
+                    </tr>
+                </table>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Process State Transition Diagram</div>
+                    <svg width="550" height="280" viewBox="0 0 550 280">
+                        <!-- States -->
+                        <rect x="20" y="110" width="80" height="50" fill="#1a365d"/>
+                        <text x="60" y="140" text-anchor="middle" fill="white" font-weight="bold">New</text>
+
+                        <rect x="150" y="110" width="80" height="50" fill="#3182ce"/>
+                        <text x="190" y="140" text-anchor="middle" fill="white" font-weight="bold">Ready</text>
+
+                        <rect x="280" y="110" width="80" height="50" fill="#2c5282"/>
+                        <text x="320" y="140" text-anchor="middle" fill="white" font-weight="bold">Running</text>
+
+                        <rect x="410" y="110" width="100" height="50" fill="#1a365d"/>
+                        <text x="460" y="140" text-anchor="middle" fill="white" font-weight="bold">Terminated</text>
+
+                        <rect x="210" y="210" width="80" height="50" fill="#3182ce"/>
+                        <text x="250" y="240" text-anchor="middle" fill="white" font-weight="bold">Waiting</text>
+
+                        <!-- Transitions -->
+                        <!-- New to Ready: admitted -->
+                        <line x1="100" y1="135" x2="145" y2="135" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="145,135 138,130 138,140" fill="#1a365d"/>
+                        <text x="122" y="125" text-anchor="middle" fill="#4a5568" font-size="10">admitted</text>
+
+                        <!-- Ready to Running: scheduler dispatch -->
+                        <line x1="230" y1="125" x2="275" y2="125" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="275,125 268,120 268,130" fill="#1a365d"/>
+                        <text x="252" y="115" text-anchor="middle" fill="#4a5568" font-size="10">dispatch</text>
+
+                        <!-- Running to Ready: interrupt/preempt -->
+                        <line x1="275" y1="150" x2="230" y2="150" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="230,150 237,145 237,155" fill="#1a365d"/>
+                        <text x="252" y="170" text-anchor="middle" fill="#4a5568" font-size="10">interrupt</text>
+
+                        <!-- Running to Terminated: exit -->
+                        <line x1="360" y1="135" x2="405" y2="135" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="405,135 398,130 398,140" fill="#1a365d"/>
+                        <text x="382" y="125" text-anchor="middle" fill="#4a5568" font-size="10">exit</text>
+
+                        <!-- Running to Waiting: I/O or event wait -->
+                        <line x1="320" y1="160" x2="280" y2="210" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="280,210 288,205 282,198" fill="#1a365d"/>
+                        <text x="320" y="195" fill="#4a5568" font-size="10">I/O or</text>
+                        <text x="320" y="207" fill="#4a5568" font-size="10">wait</text>
+
+                        <!-- Waiting to Ready: I/O or event completion -->
+                        <line x1="210" y1="230" x2="170" y2="165" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="170,165 172,175 180,170" fill="#1a365d"/>
+                        <text x="155" y="205" fill="#4a5568" font-size="10">I/O or event</text>
+                        <text x="155" y="217" fill="#4a5568" font-size="10">completion</text>
+                    </svg>
+                </div>
+
+                <h3>State Transitions Explained</h3>
+                <table>
+                    <tr>
+                        <th>Transition</th>
+                        <th>Description</th>
+                        <th>Triggered By</th>
+                    </tr>
+                    <tr>
+                        <td>New → Ready</td>
+                        <td>Process admitted to ready queue</td>
+                        <td>Long-term scheduler</td>
+                    </tr>
+                    <tr>
+                        <td>Ready → Running</td>
+                        <td>CPU allocated to process</td>
+                        <td>Short-term scheduler (dispatcher)</td>
+                    </tr>
+                    <tr>
+                        <td>Running → Ready</td>
+                        <td>Process preempted</td>
+                        <td>Timer interrupt, higher priority process</td>
+                    </tr>
+                    <tr>
+                        <td>Running → Waiting</td>
+                        <td>Process requests I/O or waits for event</td>
+                        <td>I/O request, wait() call</td>
+                    </tr>
+                    <tr>
+                        <td>Waiting → Ready</td>
+                        <td>I/O completed or event occurred</td>
+                        <td>I/O interrupt, signal</td>
+                    </tr>
+                    <tr>
+                        <td>Running → Terminated</td>
+                        <td>Process finishes execution</td>
+                        <td>exit() call, fatal error</td>
+                    </tr>
+                </table>
+
+                <h3>Seven-State Process Model</h3>
+                <p>Extends the five-state model with suspend states for swapping:</p>
+                <ul>
+                    <li><strong>Ready Suspend:</strong> Process in secondary memory, ready to run when brought back</li>
+                    <li><strong>Blocked Suspend:</strong> Process in secondary memory, waiting for event</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Why Suspend States?</div>
+                    <p>When memory is full, processes can be <strong>swapped out</strong> to disk. Suspend states track whether a swapped process was ready or blocked, so it can be correctly handled when brought back into memory.</p>
+                </div>
+            </section>
+
+            <section id="pcb">
+                <h2>Process Control Block (PCB)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Process Control Block (PCB)</strong> is a data structure maintained by the operating system for every process. It contains all the information needed to manage and control the process.</p>
+                </div>
+
+                <h3>PCB Contents</h3>
+
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Process ID (PID)</strong></td>
+                        <td>Unique identifier for the process</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Process State</strong></td>
+                        <td>Current state (new, ready, running, waiting, terminated)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Program Counter (PC)</strong></td>
+                        <td>Address of next instruction to execute</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU Registers</strong></td>
+                        <td>Contents of all CPU registers (accumulator, index, stack pointer)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CPU Scheduling Info</strong></td>
+                        <td>Priority, scheduling queue pointers, scheduling parameters</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Memory Management Info</strong></td>
+                        <td>Base and limit registers, page tables, segment tables</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Accounting Info</strong></td>
+                        <td>CPU time used, time limits, process numbers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>I/O Status Info</strong></td>
+                        <td>List of open files, allocated I/O devices</td>
+                    </tr>
+                </table>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Process Control Block Structure</div>
+                    <svg width="280" height="350" viewBox="0 0 280 350">
+                        <rect x="40" y="10" width="200" height="330" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="140" y="35" text-anchor="middle" fill="#1a365d" font-weight="bold">Process Control Block</text>
+
+                        <line x1="40" y1="45" x2="240" y2="45" stroke="#1a365d" stroke-width="1"/>
+
+                        <rect x="50" y="55" width="180" height="30" fill="#1a365d"/>
+                        <text x="140" y="75" text-anchor="middle" fill="white" font-size="12">Process ID (PID)</text>
+
+                        <rect x="50" y="90" width="180" height="30" fill="#2c5282"/>
+                        <text x="140" y="110" text-anchor="middle" fill="white" font-size="12">Process State</text>
+
+                        <rect x="50" y="125" width="180" height="30" fill="#3182ce"/>
+                        <text x="140" y="145" text-anchor="middle" fill="white" font-size="12">Program Counter</text>
+
+                        <rect x="50" y="160" width="180" height="30" fill="#2c5282"/>
+                        <text x="140" y="180" text-anchor="middle" fill="white" font-size="12">CPU Registers</text>
+
+                        <rect x="50" y="195" width="180" height="30" fill="#1a365d"/>
+                        <text x="140" y="215" text-anchor="middle" fill="white" font-size="12">CPU Scheduling Info</text>
+
+                        <rect x="50" y="230" width="180" height="30" fill="#3182ce"/>
+                        <text x="140" y="250" text-anchor="middle" fill="white" font-size="12">Memory Mgmt Info</text>
+
+                        <rect x="50" y="265" width="180" height="30" fill="#2c5282"/>
+                        <text x="140" y="285" text-anchor="middle" fill="white" font-size="12">Accounting Info</text>
+
+                        <rect x="50" y="300" width="180" height="30" fill="#1a365d"/>
+                        <text x="140" y="320" text-anchor="middle" fill="white" font-size="12">I/O Status Info</text>
+                    </svg>
+                </div>
+
+                <h3>Role of PCB</h3>
+                <ul>
+                    <li><strong>Process identification:</strong> Uniquely identify each process</li>
+                    <li><strong>Context saving:</strong> Store CPU state during context switch</li>
+                    <li><strong>Process control:</strong> Track process state and scheduling</li>
+                    <li><strong>Resource tracking:</strong> Maintain list of allocated resources</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">PCB Location</div>
+                    <p>PCBs are stored in kernel memory (protected from user processes) and organized in tables or linked lists. The process table contains pointers to all PCBs.</p>
+                </div>
+            </section>
+
+            <section id="context-switch">
+                <h2>Context Switching</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>context switch</strong> is the process of saving the state (context) of the currently running process and restoring the state of the next process to be executed. This allows the CPU to switch between processes.</p>
+                </div>
+
+                <h3>When Context Switch Occurs</h3>
+                <ul>
+                    <li>Process time slice expires (preemptive scheduling)</li>
+                    <li>Process performs I/O operation (voluntary switch)</li>
+                    <li>Higher priority process becomes ready</li>
+                    <li>Process terminates</li>
+                    <li>Process calls wait() or yield()</li>
+                </ul>
+
+                <h3>Steps in Context Switch</h3>
+                <ol>
+                    <li><strong>Save context of current process:</strong> Store PC, registers, and other state in PCB</li>
+                    <li><strong>Update PCB:</strong> Change state from running to ready/waiting</li>
+                    <li><strong>Move PCB to appropriate queue:</strong> Ready queue or wait queue</li>
+                    <li><strong>Select new process:</strong> Scheduler picks next process from ready queue</li>
+                    <li><strong>Update PCB of new process:</strong> Change state to running</li>
+                    <li><strong>Restore context:</strong> Load PC, registers from new process's PCB</li>
+                    <li><strong>Jump to new process:</strong> Resume execution at saved PC</li>
+                </ol>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Context Switch Between Processes</div>
+                    <svg width="500" height="320" viewBox="0 0 500 320">
+                        <!-- Process P0 column -->
+                        <rect x="20" y="30" width="120" height="30" fill="#3182ce"/>
+                        <text x="80" y="50" text-anchor="middle" fill="white" font-weight="bold">Process P0</text>
+
+                        <rect x="30" y="70" width="100" height="40" fill="#2c5282"/>
+                        <text x="80" y="95" text-anchor="middle" fill="white" font-size="11">Executing</text>
+
+                        <rect x="30" y="160" width="100" height="60" fill="#e2e8f0" stroke="#1a365d"/>
+                        <text x="80" y="185" text-anchor="middle" fill="#1a365d" font-size="10">Idle</text>
+                        <text x="80" y="200" text-anchor="middle" fill="#1a365d" font-size="10">(waiting)</text>
+
+                        <rect x="30" y="270" width="100" height="40" fill="#2c5282"/>
+                        <text x="80" y="295" text-anchor="middle" fill="white" font-size="11">Executing</text>
+
+                        <!-- OS/Kernel column -->
+                        <rect x="180" y="30" width="140" height="30" fill="#1a365d"/>
+                        <text x="250" y="50" text-anchor="middle" fill="white" font-weight="bold">OS Kernel</text>
+
+                        <rect x="190" y="110" width="120" height="50" fill="#1a365d"/>
+                        <text x="250" y="130" text-anchor="middle" fill="white" font-size="10">Save state P0</text>
+                        <text x="250" y="145" text-anchor="middle" fill="white" font-size="10">to PCB0</text>
+
+                        <rect x="190" y="220" width="120" height="50" fill="#1a365d"/>
+                        <text x="250" y="240" text-anchor="middle" fill="white" font-size="10">Save state P1</text>
+                        <text x="250" y="255" text-anchor="middle" fill="white" font-size="10">Reload state P0</text>
+
+                        <!-- Process P1 column -->
+                        <rect x="360" y="30" width="120" height="30" fill="#3182ce"/>
+                        <text x="420" y="50" text-anchor="middle" fill="white" font-weight="bold">Process P1</text>
+
+                        <rect x="370" y="70" width="100" height="90" fill="#e2e8f0" stroke="#1a365d"/>
+                        <text x="420" y="115" text-anchor="middle" fill="#1a365d" font-size="10">Idle (waiting)</text>
+
+                        <rect x="370" y="160" width="100" height="60" fill="#2c5282"/>
+                        <text x="420" y="195" text-anchor="middle" fill="white" font-size="11">Executing</text>
+
+                        <rect x="370" y="270" width="100" height="40" fill="#e2e8f0" stroke="#1a365d"/>
+                        <text x="420" y="295" text-anchor="middle" fill="#1a365d" font-size="10">Idle</text>
+
+                        <!-- Arrows and labels -->
+                        <path d="M130 110 L185 110" stroke="#1a365d" stroke-width="2" stroke-dasharray="3,3"/>
+                        <path d="M315 145 L365 160" stroke="#1a365d" stroke-width="2" stroke-dasharray="3,3"/>
+                        <path d="M365 220 L315 220" stroke="#1a365d" stroke-width="2" stroke-dasharray="3,3"/>
+                        <path d="M185 250 L130 270" stroke="#1a365d" stroke-width="2" stroke-dasharray="3,3"/>
+
+                        <text x="160" y="85" fill="#4a5568" font-size="9">interrupt</text>
+                        <text x="160" y="250" fill="#4a5568" font-size="9">interrupt</text>
+                    </svg>
+                </div>
+
+                <h3>Context Switch Overhead</h3>
+                <p>Context switching has a cost:</p>
+                <ul>
+                    <li><strong>Time overhead:</strong> CPU cycles spent saving/restoring context (typically 1-1000 microseconds)</li>
+                    <li><strong>Cache invalidation:</strong> New process may have different memory access patterns</li>
+                    <li><strong>TLB flush:</strong> Address translations may need to be reloaded</li>
+                    <li><strong>Pipeline flush:</strong> CPU pipeline must be cleared</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Context Switch vs Mode Switch</div>
+                    <p><strong>Mode Switch:</strong> Transition between user mode and kernel mode (e.g., during system call). Does not change which process is running.</p>
+                    <p><strong>Context Switch:</strong> Involves mode switch PLUS saving/restoring process state and switching to a different process.</p>
+                    <p>Mode switch < Context switch (in terms of overhead)</p>
+                </div>
+
+                <h3>Factors Affecting Context Switch Time</h3>
+                <table>
+                    <tr>
+                        <th>Factor</th>
+                        <th>Effect</th>
+                    </tr>
+                    <tr>
+                        <td>Number of registers</td>
+                        <td>More registers = more to save/restore</td>
+                    </tr>
+                    <tr>
+                        <td>Memory speed</td>
+                        <td>Faster memory = faster PCB access</td>
+                    </tr>
+                    <tr>
+                        <td>Hardware support</td>
+                        <td>Special instructions can speed up switching</td>
+                    </tr>
+                    <tr>
+                        <td>OS efficiency</td>
+                        <td>Optimized kernel code reduces overhead</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="concurrency">
+                <h2>Principle of Concurrency</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Concurrency</strong> is the execution of multiple instruction sequences at the same time. It occurs when two or more processes begin, run, and complete in overlapping time periods.</p>
+                </div>
+
+                <h3>Why Concurrency Exists</h3>
+                <ul>
+                    <li><strong>Resource sharing:</strong> Multiple processes share CPU, memory, files</li>
+                    <li><strong>Improved throughput:</strong> Keep CPU busy while one process waits for I/O</li>
+                    <li><strong>Responsiveness:</strong> System remains interactive while background tasks run</li>
+                    <li><strong>Modularity:</strong> Complex systems divided into cooperating processes</li>
+                </ul>
+
+                <h3>Concurrency vs Parallelism</h3>
+                <table>
+                    <tr>
+                        <th>Concurrency</th>
+                        <th>Parallelism</th>
+                    </tr>
+                    <tr>
+                        <td>Multiple tasks making progress</td>
+                        <td>Multiple tasks running simultaneously</td>
+                    </tr>
+                    <tr>
+                        <td>Possible with single CPU (time-slicing)</td>
+                        <td>Requires multiple CPUs/cores</td>
+                    </tr>
+                    <tr>
+                        <td>About structure/design</td>
+                        <td>About execution</td>
+                    </tr>
+                </table>
+
+                <h3>Problems with Concurrency</h3>
+                <ul>
+                    <li><strong>Race conditions:</strong> Result depends on timing of execution</li>
+                    <li><strong>Deadlock:</strong> Processes wait indefinitely for each other</li>
+                    <li><strong>Starvation:</strong> A process never gets required resources</li>
+                    <li><strong>Data inconsistency:</strong> Shared data corrupted by concurrent access</li>
+                </ul>
+            </section>
+
+            <section id="producer-consumer">
+                <h2>Producer-Consumer Problem</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Producer-Consumer problem</strong> (also called bounded-buffer problem) involves two processes: a producer that generates data and places it in a buffer, and a consumer that removes and uses data from the buffer.</p>
+                </div>
+
+                <h3>Problem Statement</h3>
+                <ul>
+                    <li>Producer produces items and places them in a shared buffer</li>
+                    <li>Consumer removes items from the buffer and consumes them</li>
+                    <li>Buffer has limited capacity (bounded buffer)</li>
+                    <li>Producer must wait if buffer is full</li>
+                    <li>Consumer must wait if buffer is empty</li>
+                    <li>Both must not access the buffer simultaneously</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Producer-Consumer with Bounded Buffer</div>
+                    <svg width="450" height="150" viewBox="0 0 450 150">
+                        <!-- Producer -->
+                        <rect x="20" y="40" width="80" height="60" fill="#3182ce"/>
+                        <text x="60" y="75" text-anchor="middle" fill="white" font-weight="bold">Producer</text>
+
+                        <!-- Arrow to buffer -->
+                        <line x1="100" y1="70" x2="140" y2="70" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="140,70 130,65 130,75" fill="#1a365d"/>
+
+                        <!-- Buffer -->
+                        <rect x="150" y="40" width="150" height="60" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="180" y1="40" x2="180" y2="100" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="210" y1="40" x2="210" y2="100" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="240" y1="40" x2="240" y2="100" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="270" y1="40" x2="270" y2="100" stroke="#1a365d" stroke-width="1"/>
+                        <text x="225" y="75" text-anchor="middle" fill="#1a365d" font-weight="bold">Buffer (n slots)</text>
+
+                        <!-- Arrow to consumer -->
+                        <line x1="300" y1="70" x2="340" y2="70" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="340,70 330,65 330,75" fill="#1a365d"/>
+
+                        <!-- Consumer -->
+                        <rect x="350" y="40" width="80" height="60" fill="#2c5282"/>
+                        <text x="390" y="75" text-anchor="middle" fill="white" font-weight="bold">Consumer</text>
+
+                        <!-- Labels -->
+                        <text x="225" y="130" text-anchor="middle" fill="#4a5568" font-size="12">Shared bounded buffer</text>
+                    </svg>
+                </div>
+
+                <h3>Solution Using Semaphores</h3>
+                <pre><code>// Shared variables
+semaphore mutex = 1;      // Binary semaphore for mutual exclusion
+semaphore empty = n;      // Counting semaphore: number of empty slots
+semaphore full = 0;       // Counting semaphore: number of full slots
+
+// Producer Process
+do {
+    // produce an item
+    wait(empty);          // Wait for empty slot
+    wait(mutex);          // Enter critical section
+
+    // add item to buffer
+
+    signal(mutex);        // Exit critical section
+    signal(full);         // Increment full count
+} while (true);
+
+// Consumer Process
+do {
+    wait(full);           // Wait for item
+    wait(mutex);          // Enter critical section
+
+    // remove item from buffer
+
+    signal(mutex);        // Exit critical section
+    signal(empty);        // Increment empty count
+
+    // consume the item
+} while (true);</code></pre>
+
+                <h3>Invariants Maintained</h3>
+                <ul>
+                    <li><code>empty + full = n</code> (total buffer size)</li>
+                    <li>At most one process in critical section at a time</li>
+                    <li>Producer waits when buffer is full (<code>empty = 0</code>)</li>
+                    <li>Consumer waits when buffer is empty (<code>full = 0</code>)</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Exam Trap</div>
+                    <p>The order of <code>wait()</code> operations matters. If producer does <code>wait(mutex)</code> before <code>wait(empty)</code>, it can cause deadlock when buffer is full.</p>
+                </div>
+            </section>
+
+            <section id="mutual-exclusion">
+                <h2>Mutual Exclusion</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Mutual Exclusion</strong> is a requirement that when one process is executing in its critical section, no other process is allowed to execute in its critical section.</p>
+                </div>
+
+                <h3>Why Mutual Exclusion is Needed</h3>
+                <p>When multiple processes access shared data concurrently, the final result depends on the order of execution. Consider this example:</p>
+
+                <pre><code>// Shared variable
+int counter = 5;
+
+// Process P1: counter++        // Process P2: counter--
+register1 = counter;            register2 = counter;
+register1 = register1 + 1;      register2 = register2 - 1;
+counter = register1;            counter = register2;</code></pre>
+
+                <p>If interleaved incorrectly, counter could end up as 4, 5, or 6 instead of the expected 5. This is called a <strong>race condition</strong>.</p>
+
+                <h3>Race Condition</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>race condition</strong> occurs when multiple processes access and manipulate shared data concurrently, and the outcome depends on the particular order of access.</p>
+                </div>
+            </section>
+
+            <section id="critical-section">
+                <h2>Critical Section Problem</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>critical section</strong> is a segment of code where a process accesses shared resources. The <strong>critical section problem</strong> is to design a protocol that processes can use to cooperate, ensuring mutual exclusive access to the critical section.</p>
+                </div>
+
+                <h3>Structure of a Process</h3>
+                <pre><code>do {
+    [Entry Section]       // Request permission to enter CS
+
+    [Critical Section]    // Access shared resources
+
+    [Exit Section]        // Release permission
+
+    [Remainder Section]   // Non-critical code
+} while (true);</code></pre>
+
+                <h3>Requirements for a Solution</h3>
+
+                <table>
+                    <tr>
+                        <th>Requirement</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>1. Mutual Exclusion</strong></td>
+                        <td>If process Pi is executing in its CS, no other process can be executing in its CS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Progress</strong></td>
+                        <td>If no process is in CS and some processes want to enter, selection of next process cannot be postponed indefinitely</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Bounded Waiting</strong></td>
+                        <td>There exists a bound on the number of times other processes can enter CS after a process has made a request</td>
+                    </tr>
+                </table>
+
+                <div class="misconception">
+                    <div class="misconception-title">Common Misconception</div>
+                    <p><strong>Misconception:</strong> Mutual exclusion alone is sufficient.</p>
+                    <p><strong>Reality:</strong> A solution that prevents all processes from entering CS satisfies mutual exclusion but violates progress. All three requirements must be met.</p>
+                </div>
+            </section>
+
+            <section id="dekker">
+                <h2>Dekker's Solution</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Dekker's Algorithm</strong> is the first known correct solution to the mutual exclusion problem for two processes, developed by Theodorus Dekker.</p>
+                </div>
+
+                <h3>Shared Variables</h3>
+                <pre><code>boolean flag[2] = {false, false};  // flag[i] = true means Pi wants to enter CS
+int turn = 0;                       // Whose turn it is (0 or 1)</code></pre>
+
+                <h3>Algorithm for Process Pi (i = 0 or 1)</h3>
+                <pre><code>// Process Pi (j = 1 - i, the other process)
+do {
+    flag[i] = true;                    // Indicate intention to enter CS
+
+    while (flag[j]) {                  // While other process wants to enter
+        if (turn == j) {               // If it's other process's turn
+            flag[i] = false;           // Give up temporarily
+            while (turn == j);         // Wait for turn
+            flag[i] = true;            // Re-indicate intention
+        }
+    }
+
+    // CRITICAL SECTION
+
+    turn = j;                          // Give turn to other process
+    flag[i] = false;                   // Indicate exit from CS
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+
+                <h3>Step-by-Step Walkthrough</h3>
+                <ol>
+                    <li>Process sets its flag to true (wants to enter)</li>
+                    <li>Checks if other process also wants to enter (flag[j] is true)</li>
+                    <li>If other process wants to enter AND it's other's turn, temporarily give up</li>
+                    <li>Wait until it's this process's turn</li>
+                    <li>Re-assert intention and retry</li>
+                    <li>After CS, pass turn to other process and clear flag</li>
+                </ol>
+
+                <h3>Why It Works</h3>
+                <ul>
+                    <li><strong>Mutual Exclusion:</strong> Both flags cannot be true simultaneously when either is in CS</li>
+                    <li><strong>Progress:</strong> The turn variable breaks ties when both want to enter</li>
+                    <li><strong>Bounded Waiting:</strong> After one execution of CS, process gives turn to other</li>
+                </ul>
+            </section>
+
+            <section id="peterson">
+                <h2>Peterson's Solution</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Peterson's Algorithm</strong> is a simpler solution to the critical section problem for two processes, developed by Gary Peterson in 1981.</p>
+                </div>
+
+                <h3>Shared Variables</h3>
+                <pre><code>boolean flag[2] = {false, false};  // flag[i] = true means Pi wants to enter CS
+int turn;                           // Indicates whose turn to wait</code></pre>
+
+                <h3>Algorithm for Process Pi (i = 0 or 1)</h3>
+                <pre><code>// Process Pi (j = 1 - i, the other process)
+do {
+    flag[i] = true;         // Indicate intention to enter CS
+    turn = j;               // Give priority to other process
+
+    while (flag[j] && turn == j);  // Wait while other wants and it's other's turn
+
+    // CRITICAL SECTION
+
+    flag[i] = false;        // Indicate exit from CS
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+
+                <h3>Step-by-Step Walkthrough (Process P0 and P1)</h3>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Key Insight</div>
+                    <p>The trick is that each process gives priority to the other by setting <code>turn = j</code>. This courtesy resolves contention.</p>
+                </div>
+
+                <h4>Case 1: Only P0 wants to enter</h4>
+                <ol>
+                    <li>P0 sets flag[0] = true, turn = 1</li>
+                    <li>P0 checks: flag[1] = false, so condition fails</li>
+                    <li>P0 enters CS immediately</li>
+                </ol>
+
+                <h4>Case 2: Both want to enter simultaneously</h4>
+                <ol>
+                    <li>P0 sets flag[0] = true, turn = 1</li>
+                    <li>P1 sets flag[1] = true, turn = 0</li>
+                    <li>Only one of turn = 0 or turn = 1 can be true (last write wins)</li>
+                    <li>If turn = 0: P1 waits (flag[0] && turn == 0), P0 enters</li>
+                    <li>If turn = 1: P0 waits (flag[1] && turn == 1), P1 enters</li>
+                </ol>
+
+                <h3>Proof of Correctness</h3>
+
+                <table>
+                    <tr>
+                        <th>Property</th>
+                        <th>Proof</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Mutual Exclusion</strong></td>
+                        <td>For both to be in CS: flag[0] = flag[1] = true and (turn = 0 for P0) and (turn = 1 for P1). But turn cannot be both 0 and 1. Contradiction.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Progress</strong></td>
+                        <td>If Pi is not in CS, flag[i] = false, so Pj can enter. Or if flag[i] = true but turn = j, Pi yields.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bounded Waiting</strong></td>
+                        <td>After Pi exits CS, it sets flag[i] = false. Even if it immediately sets flag[i] = true and turn = j, Pj will enter before Pi can re-enter.</td>
+                    </tr>
+                </table>
+
+                <h3>Peterson's vs Dekker's</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Peterson's</th>
+                        <th>Dekker's</th>
+                    </tr>
+                    <tr>
+                        <td>Simplicity</td>
+                        <td>Simpler, easier to understand</td>
+                        <td>More complex logic</td>
+                    </tr>
+                    <tr>
+                        <td>Historical</td>
+                        <td>1981</td>
+                        <td>1965 (first solution)</td>
+                    </tr>
+                    <tr>
+                        <td>Use of turn</td>
+                        <td>Gives priority to other</td>
+                        <td>Used for alternation</td>
+                    </tr>
+                    <tr>
+                        <td>Busy waiting</td>
+                        <td>Single while loop</td>
+                        <td>Nested loops</td>
+                    </tr>
+                </table>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Important Limitation</div>
+                    <p>Both Peterson's and Dekker's solutions work only for 2 processes. For n processes, other solutions like Bakery Algorithm or hardware primitives are needed.</p>
+                </div>
+            </section>
+
+            <section id="bakery">
+                <h3>Lamport's Bakery Algorithm (n Processes)</h3>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Lamport's Bakery Algorithm</strong> is a software solution to the critical section problem for n processes, inspired by the ticket system used in bakeries where customers take numbered tickets.</p>
+                </div>
+
+                <h4>Key Idea</h4>
+                <p>Each process takes a "ticket" (number) before entering CS. The process with the smallest ticket number enters first. Ties are broken by process ID.</p>
+
+                <h4>Shared Variables</h4>
+                <pre><code>boolean choosing[n];  // All initialized to false
+int number[n];        // All initialized to 0</code></pre>
+
+                <h4>Algorithm for Process Pi</h4>
+                <pre><code>do {
+    // ENTRY SECTION
+    choosing[i] = true;                    // Start choosing number
+    number[i] = max(number[0], ..., number[n-1]) + 1;  // Take ticket
+    choosing[i] = false;                   // Done choosing
+
+    for (j = 0; j &lt; n; j++) {             // Check all other processes
+        while (choosing[j]);               // Wait if j is choosing
+        while (number[j] != 0 &amp;&amp;
+               (number[j], j) &lt; (number[i], i));  // Wait if j has priority
+    }
+
+    // CRITICAL SECTION
+
+    // EXIT SECTION
+    number[i] = 0;
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+
+                <h4>Comparison Notation</h4>
+                <p><code>(number[j], j) &lt; (number[i], i)</code> means:</p>
+                <ul>
+                    <li>If number[j] &lt; number[i], then j has priority</li>
+                    <li>If number[j] == number[i] and j &lt; i, then j has priority</li>
+                </ul>
+
+                <h4>Step-by-Step Walkthrough Example</h4>
+                <p>Suppose processes P0, P1, P2 all want to enter CS:</p>
+                <ol>
+                    <li>P0: choosing[0]=true, number[0]=1, choosing[0]=false</li>
+                    <li>P1: choosing[1]=true, number[1]=2, choosing[1]=false</li>
+                    <li>P2: choosing[2]=true, number[2]=3, choosing[2]=false</li>
+                    <li>P0 checks: number[1]=2 &gt; number[0]=1, so P0 continues</li>
+                    <li>P0 checks: number[2]=3 &gt; number[0]=1, so P0 continues</li>
+                    <li>P0 enters CS (smallest ticket)</li>
+                    <li>After P0 exits (number[0]=0), P1 can enter (smallest remaining)</li>
+                </ol>
+
+                <h4>Why It Works</h4>
+                <table>
+                    <tr>
+                        <th>Property</th>
+                        <th>Proof</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Mutual Exclusion</strong></td>
+                        <td>Only process with smallest (number, PID) pair can enter CS</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Progress</strong></td>
+                        <td>If CS is empty and processes are waiting, one with smallest ticket enters</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bounded Waiting</strong></td>
+                        <td>At most n-1 processes can enter before a waiting process (FIFO order)</td>
+                    </tr>
+                </table>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Why "Bakery"?</div>
+                    <p>Like a bakery where customers take numbered tickets, processes take tickets (numbers) and wait in order. The <code>choosing</code> variable handles the case where two customers reach the ticket dispenser simultaneously.</p>
+                </div>
+
+                <h3>Software Solutions Summary</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Processes</th>
+                        <th>Shared Variables</th>
+                        <th>Key Feature</th>
+                    </tr>
+                    <tr>
+                        <td>Dekker's</td>
+                        <td>2</td>
+                        <td>flag[2], turn</td>
+                        <td>First correct solution; complex logic</td>
+                    </tr>
+                    <tr>
+                        <td>Peterson's</td>
+                        <td>2</td>
+                        <td>flag[2], turn</td>
+                        <td>Simpler; each yields to other</td>
+                    </tr>
+                    <tr>
+                        <td>Lamport's Bakery</td>
+                        <td>n</td>
+                        <td>choosing[n], number[n]</td>
+                        <td>Ticket-based; FIFO ordering</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="hardware-solutions">
+                <h2>Hardware Solutions for Synchronization</h2>
+                <p>While software solutions work, they have drawbacks: busy waiting, complexity, and reliance on sequential consistency. Hardware provides atomic instructions that simplify synchronization.</p>
+
+                <h3>Disabling Interrupts</h3>
+                <p>The simplest approach: disable interrupts during critical section.</p>
+                <pre><code>disable_interrupts();
+    // Critical Section
+enable_interrupts();</code></pre>
+
+                <h4>Limitations</h4>
+                <ul>
+                    <li>Only works on single-processor systems</li>
+                    <li>Dangerous to give user processes this power</li>
+                    <li>Reduces system responsiveness</li>
+                    <li>Not suitable for multiprocessor systems</li>
+                </ul>
+
+                <section id="test-and-set">
+                    <h3>Test-and-Set Instruction</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>Test-and-Set</strong> is an atomic hardware instruction that reads a memory location, returns its old value, and sets it to a new value (usually TRUE) - all in one uninterruptible operation.</p>
+                    </div>
+
+                    <h4>Test-and-Set Definition</h4>
+                    <pre><code>// Executes atomically (hardware supported)
+boolean test_and_set(boolean *target) {
+    boolean rv = *target;   // Read current value
+    *target = true;         // Set to true
+    return rv;              // Return old value
+}</code></pre>
+
+                    <h4>Using Test-and-Set for Mutual Exclusion</h4>
+                    <pre><code>boolean lock = false;  // Shared lock variable
+
+// Process Pi
+do {
+    while (test_and_set(&amp;lock));  // Spin while lock is held
+
+    // CRITICAL SECTION
+
+    lock = false;                  // Release lock
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+
+                    <h4>How It Works</h4>
+                    <ol>
+                        <li>If lock is false, test_and_set returns false (old value) and sets lock = true</li>
+                        <li>Process exits while loop and enters CS</li>
+                        <li>If lock is true, test_and_set returns true and loop continues (busy wait)</li>
+                        <li>When process exits CS, it sets lock = false</li>
+                        <li>Next waiting process can now acquire the lock</li>
+                    </ol>
+
+                    <h4>Bounded Waiting with Test-and-Set</h4>
+                    <p>Simple test-and-set doesn't guarantee bounded waiting. Here's an improved version:</p>
+                    <pre><code>boolean waiting[n];  // All initialized to false
+boolean lock = false;
+
+// Process Pi
+do {
+    waiting[i] = true;
+    boolean key = true;
+
+    while (waiting[i] &amp;&amp; key)
+        key = test_and_set(&amp;lock);
+
+    waiting[i] = false;
+
+    // CRITICAL SECTION
+
+    // Find next waiting process
+    j = (i + 1) % n;
+    while ((j != i) &amp;&amp; !waiting[j])
+        j = (j + 1) % n;
+
+    if (j == i)
+        lock = false;        // No one waiting
+    else
+        waiting[j] = false;  // Pass to next in line
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+                </section>
+
+                <section id="compare-swap">
+                    <h3>Compare-and-Swap (CAS)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>Compare-and-Swap (CAS)</strong> is an atomic instruction that compares the contents of a memory location to an expected value and, only if they match, modifies the contents to a new value.</p>
+                    </div>
+
+                    <h4>CAS Definition</h4>
+                    <pre><code>// Executes atomically
+int compare_and_swap(int *value, int expected, int new_value) {
+    int temp = *value;
+    if (*value == expected)
+        *value = new_value;
+    return temp;
+}</code></pre>
+
+                    <h4>Using CAS for Mutual Exclusion</h4>
+                    <pre><code>int lock = 0;  // 0 = unlocked, 1 = locked
+
+// Process Pi
+do {
+    while (compare_and_swap(&amp;lock, 0, 1) != 0);  // Spin
+
+    // CRITICAL SECTION
+
+    lock = 0;  // Release
+
+    // REMAINDER SECTION
+} while (true);</code></pre>
+
+                    <h4>Advantages of Hardware Solutions</h4>
+                    <ul>
+                        <li>Work for any number of processes</li>
+                        <li>Simple to use</li>
+                        <li>Work on multiprocessor systems</li>
+                        <li>Can be used to implement higher-level primitives (semaphores)</li>
+                    </ul>
+
+                    <h4>Disadvantages</h4>
+                    <ul>
+                        <li><strong>Busy waiting:</strong> Process spins while waiting (wastes CPU)</li>
+                        <li><strong>Starvation possible:</strong> No guarantee of bounded waiting in basic versions</li>
+                        <li><strong>Priority inversion:</strong> High-priority process spinning on lock held by low-priority process</li>
+                    </ul>
+                </section>
+            </section>
+
+            <section id="semaphores">
+                <h2>Semaphores</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>semaphore</strong> is a synchronization variable that can only be accessed through two atomic operations: <code>wait()</code> (also called P or down) and <code>signal()</code> (also called V or up).</p>
+                </div>
+
+                <h3>Semaphore Operations</h3>
+                <pre><code>// wait() operation - atomically
+wait(S) {
+    while (S <= 0);  // busy wait
+    S--;
+}
+
+// signal() operation - atomically
+signal(S) {
+    S++;
+}</code></pre>
+
+                <h3>Types of Semaphores</h3>
+
+                <h4>1. Binary Semaphore (Mutex)</h4>
+                <ul>
+                    <li>Value can only be 0 or 1</li>
+                    <li>Used for mutual exclusion</li>
+                    <li>Similar to a lock</li>
+                </ul>
+
+                <pre><code>semaphore mutex = 1;
+
+// Process
+wait(mutex);
+    // Critical Section
+signal(mutex);</code></pre>
+
+                <h4>2. Counting Semaphore</h4>
+                <ul>
+                    <li>Value can range over an unrestricted domain</li>
+                    <li>Used to control access to a resource with finite instances</li>
+                    <li>Value represents number of available resources</li>
+                </ul>
+
+                <pre><code>semaphore resource = 5;  // 5 instances available
+
+// Process
+wait(resource);          // Acquire one instance
+    // Use the resource
+signal(resource);        // Release the instance</code></pre>
+
+                <h3>Semaphore without Busy Waiting</h3>
+                <pre><code>typedef struct {
+    int value;
+    struct process *list;  // Wait queue
+} semaphore;
+
+wait(semaphore *S) {
+    S->value--;
+    if (S->value < 0) {
+        add this process to S->list;
+        block();
+    }
+}
+
+signal(semaphore *S) {
+    S->value++;
+    if (S->value <= 0) {
+        remove a process P from S->list;
+        wakeup(P);
+    }
+}</code></pre>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Understanding Negative Values</div>
+                    <p>In this implementation, if S->value < 0, |S->value| represents the number of processes waiting in the queue.</p>
+                </div>
+
+                <h3>Common Uses of Semaphores</h3>
+
+                <table>
+                    <tr>
+                        <th>Use Case</th>
+                        <th>Semaphore Type</th>
+                        <th>Initial Value</th>
+                    </tr>
+                    <tr>
+                        <td>Mutual Exclusion</td>
+                        <td>Binary</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>Resource Pool (n resources)</td>
+                        <td>Counting</td>
+                        <td>n</td>
+                    </tr>
+                    <tr>
+                        <td>Process Synchronization</td>
+                        <td>Binary</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>Event Signaling</td>
+                        <td>Binary</td>
+                        <td>0</td>
+                    </tr>
+                </table>
+
+                <h3>Synchronization Example</h3>
+                <p>Ensure statement S1 in P1 executes before S2 in P2:</p>
+
+                <pre><code>semaphore sync = 0;
+
+// Process P1              // Process P2
+S1;                        wait(sync);
+signal(sync);              S2;</code></pre>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Common Semaphore Errors</div>
+                    <ul>
+                        <li><strong>Missing signal():</strong> Process never releases semaphore, others wait forever</li>
+                        <li><strong>Missing wait():</strong> Multiple processes in critical section</li>
+                        <li><strong>Wrong order:</strong> wait() on wrong semaphore first can cause deadlock</li>
+                        <li><strong>Signal without wait:</strong> Semaphore value goes above initial, breaking invariants</li>
+                    </ul>
+                </div>
+
+                <h3>Semaphores vs Mutex</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Semaphore</th>
+                        <th>Mutex</th>
+                    </tr>
+                    <tr>
+                        <td>Value</td>
+                        <td>Integer (0 to n)</td>
+                        <td>Binary (0 or 1)</td>
+                    </tr>
+                    <tr>
+                        <td>Ownership</td>
+                        <td>No ownership concept</td>
+                        <td>Process that locks must unlock</td>
+                    </tr>
+                    <tr>
+                        <td>Use case</td>
+                        <td>Signaling, resource counting</td>
+                        <td>Mutual exclusion only</td>
+                    </tr>
+                    <tr>
+                        <td>Who can release</td>
+                        <td>Any process can signal</td>
+                        <td>Only owner can unlock</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="monitors">
+                <h2>Monitors</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>Monitor</strong> is a high-level synchronization construct that encapsulates shared data, operations on that data, and synchronization into a single module. Only one process can be active within a monitor at a time.</p>
+                </div>
+
+                <h3>Monitor Structure</h3>
+                <pre><code>monitor MonitorName {
+    // Shared data declarations
+    private int sharedVar;
+    condition x, y;  // Condition variables
+
+    // Procedures (automatically mutually exclusive)
+    public procedure P1() {
+        // Only one process can execute monitor procedures at a time
+    }
+
+    public procedure P2() {
+        // ...
+    }
+
+    // Initialization code
+    init() {
+        sharedVar = 0;
+    }
+}</code></pre>
+
+                <h3>Condition Variables</h3>
+                <p>Monitors use <strong>condition variables</strong> for waiting and signaling:</p>
+                <ul>
+                    <li><code>x.wait()</code>: Suspend the calling process until signaled</li>
+                    <li><code>x.signal()</code>: Resume one waiting process (if any)</li>
+                </ul>
+
+                <h4>Signal Semantics</h4>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>After signal()</th>
+                        <th>Used By</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Hoare Semantics</strong></td>
+                        <td>Signaling process immediately transfers control to waiting process</td>
+                        <td>Original definition</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mesa Semantics</strong></td>
+                        <td>Signaling process continues; waiting process competes for entry</td>
+                        <td>Java, POSIX, most implementations</td>
+                    </tr>
+                </table>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Mesa Semantics Implication</div>
+                    <p>With Mesa semantics, use <code>while</code> instead of <code>if</code> to recheck the condition:</p>
+                    <pre><code>while (!condition)
+    x.wait();  // Must recheck after waking up</code></pre>
+                </div>
+
+                <h3>Monitor vs Semaphore</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Monitor</th>
+                        <th>Semaphore</th>
+                    </tr>
+                    <tr>
+                        <td>Level</td>
+                        <td>High-level (language construct)</td>
+                        <td>Low-level (primitive)</td>
+                    </tr>
+                    <tr>
+                        <td>Mutual exclusion</td>
+                        <td>Automatic (built-in)</td>
+                        <td>Manual (programmer's responsibility)</td>
+                    </tr>
+                    <tr>
+                        <td>Condition waiting</td>
+                        <td>Condition variables</td>
+                        <td>Must use multiple semaphores</td>
+                    </tr>
+                    <tr>
+                        <td>Error-proneness</td>
+                        <td>Less (structure enforced)</td>
+                        <td>More (easy to make mistakes)</td>
+                    </tr>
+                    <tr>
+                        <td>Examples</td>
+                        <td>Java synchronized, C# lock</td>
+                        <td>POSIX sem_t</td>
+                    </tr>
+                </table>
+
+                <h3>Producer-Consumer with Monitor</h3>
+                <pre><code>monitor BoundedBuffer {
+    private item buffer[N];
+    private int count = 0, in = 0, out = 0;
+    condition notFull, notEmpty;
+
+    public procedure insert(item x) {
+        while (count == N)
+            notFull.wait();     // Buffer full, wait
+
+        buffer[in] = x;
+        in = (in + 1) % N;
+        count++;
+
+        notEmpty.signal();       // Wake consumer if waiting
+    }
+
+    public procedure remove() returns item {
+        while (count == 0)
+            notEmpty.wait();    // Buffer empty, wait
+
+        item x = buffer[out];
+        out = (out + 1) % N;
+        count--;
+
+        notFull.signal();        // Wake producer if waiting
+        return x;
+    }
+}</code></pre>
+            </section>
+
+            <section id="classic-problems">
+                <h2>Classic Synchronization Problems</h2>
+                <p>These classic problems illustrate common synchronization challenges and their solutions.</p>
+            </section>
+
+            <section id="dining-philosophers">
+                <h2>Dining Philosophers Problem</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Dining Philosophers Problem</strong> is a classic synchronization problem that illustrates deadlock and resource allocation challenges. Five philosophers sit around a table with five chopsticks, and each needs two chopsticks to eat.</p>
+                </div>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Dining Philosophers Setup</div>
+                    <svg width="350" height="300" viewBox="0 0 350 300">
+                        <!-- Table (center circle) -->
+                        <circle cx="175" cy="150" r="60" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="175" y="155" text-anchor="middle" fill="#1a365d" font-weight="bold">Table</text>
+
+                        <!-- Philosophers (P0-P4) -->
+                        <circle cx="175" cy="40" r="25" fill="#3182ce"/>
+                        <text x="175" y="45" text-anchor="middle" fill="white" font-weight="bold">P0</text>
+
+                        <circle cx="290" cy="100" r="25" fill="#3182ce"/>
+                        <text x="290" y="105" text-anchor="middle" fill="white" font-weight="bold">P1</text>
+
+                        <circle cx="255" cy="230" r="25" fill="#3182ce"/>
+                        <text x="255" y="235" text-anchor="middle" fill="white" font-weight="bold">P2</text>
+
+                        <circle cx="95" cy="230" r="25" fill="#3182ce"/>
+                        <text x="95" y="235" text-anchor="middle" fill="white" font-weight="bold">P3</text>
+
+                        <circle cx="60" cy="100" r="25" fill="#3182ce"/>
+                        <text x="60" y="105" text-anchor="middle" fill="white" font-weight="bold">P4</text>
+
+                        <!-- Chopsticks (C0-C4) represented as lines -->
+                        <rect x="200" y="60" width="5" height="25" fill="#2c5282"/>
+                        <text x="220" y="75" fill="#1a365d" font-size="10">C0</text>
+
+                        <rect x="245" y="130" width="5" height="25" fill="#2c5282"/>
+                        <text x="260" y="145" fill="#1a365d" font-size="10">C1</text>
+
+                        <rect x="210" y="190" width="5" height="25" fill="#2c5282"/>
+                        <text x="225" y="205" fill="#1a365d" font-size="10">C2</text>
+
+                        <rect x="135" y="190" width="5" height="25" fill="#2c5282"/>
+                        <text x="120" y="205" fill="#1a365d" font-size="10">C3</text>
+
+                        <rect x="100" y="130" width="5" height="25" fill="#2c5282"/>
+                        <text x="85" y="145" fill="#1a365d" font-size="10">C4</text>
+                    </svg>
+                </div>
+
+                <h3>Problem Statement</h3>
+                <ul>
+                    <li>5 philosophers alternate between thinking and eating</li>
+                    <li>Each philosopher needs both left and right chopsticks to eat</li>
+                    <li>Chopstick is shared between adjacent philosophers</li>
+                    <li>Philosopher i's left chopstick = chopstick[i]</li>
+                    <li>Philosopher i's right chopstick = chopstick[(i+1) % 5]</li>
+                </ul>
+
+                <h3>Naive Solution (CAUSES DEADLOCK)</h3>
+                <pre><code>semaphore chopstick[5];  // All initialized to 1
+
+// Philosopher i
+do {
+    wait(chopstick[i]);          // Pick up left chopstick
+    wait(chopstick[(i+1) % 5]);  // Pick up right chopstick
+
+    // EAT
+
+    signal(chopstick[i]);        // Put down left
+    signal(chopstick[(i+1) % 5]);// Put down right
+
+    // THINK
+} while (true);</code></pre>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Deadlock Scenario</div>
+                    <p>If all 5 philosophers pick up their left chopstick simultaneously, each holds one chopstick and waits for the other - deadlock occurs!</p>
+                </div>
+
+                <h3>Solutions to Prevent Deadlock</h3>
+
+                <h4>Solution 1: Allow at most 4 philosophers at the table</h4>
+                <pre><code>semaphore room = 4;  // Only 4 can try to eat
+
+// Philosopher i
+do {
+    wait(room);                  // Enter dining room
+    wait(chopstick[i]);
+    wait(chopstick[(i+1) % 5]);
+
+    // EAT
+
+    signal(chopstick[i]);
+    signal(chopstick[(i+1) % 5]);
+    signal(room);                // Leave dining room
+
+    // THINK
+} while (true);</code></pre>
+
+                <h4>Solution 2: Odd picks left first, even picks right first</h4>
+                <pre><code>// Philosopher i
+do {
+    if (i % 2 == 0) {            // Even: right first
+        wait(chopstick[(i+1) % 5]);
+        wait(chopstick[i]);
+    } else {                      // Odd: left first
+        wait(chopstick[i]);
+        wait(chopstick[(i+1) % 5]);
+    }
+
+    // EAT
+
+    signal(chopstick[i]);
+    signal(chopstick[(i+1) % 5]);
+
+    // THINK
+} while (true);</code></pre>
+
+                <h4>Solution 3: Pick up both chopsticks atomically</h4>
+                <p>Use a mutex to ensure a philosopher picks up both chopsticks or none.</p>
+            </section>
+
+            <section id="readers-writers">
+                <h2>Readers-Writers Problem</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Readers-Writers Problem</strong> involves a shared database (or file) accessed by two types of processes: readers (who only read) and writers (who read and write). Multiple readers can read simultaneously, but writers need exclusive access.</p>
+                </div>
+
+                <h3>Constraints</h3>
+                <ul>
+                    <li>Multiple readers can read simultaneously (no data corruption)</li>
+                    <li>Only one writer can write at a time</li>
+                    <li>When a writer is writing, no reader or other writer can access</li>
+                    <li>Readers should not starve writers (and vice versa)</li>
+                </ul>
+
+                <h3>First Readers-Writers Problem (Readers Preference)</h3>
+                <p>No reader is kept waiting unless a writer has already obtained access.</p>
+
+                <pre><code>semaphore mutex = 1;     // Protects readcount
+semaphore wrt = 1;       // Exclusive access for writers
+int readcount = 0;       // Number of active readers
+
+// Writer Process
+do {
+    wait(wrt);           // Get exclusive access
+
+    // WRITING
+
+    signal(wrt);         // Release exclusive access
+} while (true);
+
+// Reader Process
+do {
+    wait(mutex);         // Protect readcount
+    readcount++;
+    if (readcount == 1)  // First reader
+        wait(wrt);       // Block writers
+    signal(mutex);
+
+    // READING
+
+    wait(mutex);         // Protect readcount
+    readcount--;
+    if (readcount == 0)  // Last reader
+        signal(wrt);     // Allow writers
+    signal(mutex);
+} while (true);</code></pre>
+
+                <h4>Analysis</h4>
+                <ul>
+                    <li>First reader blocks writers by doing wait(wrt)</li>
+                    <li>Subsequent readers increment readcount and proceed</li>
+                    <li>Last reader signals wrt to allow writers</li>
+                    <li><strong>Problem:</strong> Writers can starve if readers keep arriving</li>
+                </ul>
+
+                <h3>Second Readers-Writers Problem (Writers Preference)</h3>
+                <p>Once a writer is ready, it performs write as soon as possible. No new readers allowed while writer is waiting.</p>
+
+                <pre><code>semaphore mutex1 = 1, mutex2 = 1, mutex3 = 1;
+semaphore wrt = 1, rd = 1;
+int readcount = 0, writecount = 0;
+
+// Writer Process
+do {
+    wait(mutex2);
+    writecount++;
+    if (writecount == 1)
+        wait(rd);        // Block new readers
+    signal(mutex2);
+
+    wait(wrt);           // Exclusive write access
+
+    // WRITING
+
+    signal(wrt);
+
+    wait(mutex2);
+    writecount--;
+    if (writecount == 0)
+        signal(rd);      // Allow readers
+    signal(mutex2);
+} while (true);
+
+// Reader Process
+do {
+    wait(mutex3);
+    wait(rd);            // Check if writers waiting
+    wait(mutex1);
+    readcount++;
+    if (readcount == 1)
+        wait(wrt);
+    signal(mutex1);
+    signal(rd);
+    signal(mutex3);
+
+    // READING
+
+    wait(mutex1);
+    readcount--;
+    if (readcount == 0)
+        signal(wrt);
+    signal(mutex1);
+} while (true);</code></pre>
+
+                <h3>Third Readers-Writers Problem (Fair)</h3>
+                <p>Neither readers nor writers should starve. Uses a queue to maintain order.</p>
+
+                <h3>Readers-Writers Variants Summary</h3>
+                <table>
+                    <tr>
+                        <th>Variant</th>
+                        <th>Priority</th>
+                        <th>Starvation Risk</th>
+                    </tr>
+                    <tr>
+                        <td>First Problem</td>
+                        <td>Readers first</td>
+                        <td>Writers may starve</td>
+                    </tr>
+                    <tr>
+                        <td>Second Problem</td>
+                        <td>Writers first</td>
+                        <td>Readers may starve</td>
+                    </tr>
+                    <tr>
+                        <td>Third Problem</td>
+                        <td>FIFO order</td>
+                        <td>None (fair)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="sleeping-barber">
+                <h2>Sleeping Barber Problem</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Sleeping Barber Problem</strong> models a barber shop with one barber, one barber chair, and n waiting chairs. If no customers, barber sleeps. When customer arrives, they wake barber or wait if barber is busy.</p>
+                </div>
+
+                <h3>Problem Statement</h3>
+                <ul>
+                    <li>Barber sleeps if no customers</li>
+                    <li>Customer wakes barber if sleeping</li>
+                    <li>Customer waits if barber is busy and chairs available</li>
+                    <li>Customer leaves if no waiting chairs available</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Sleeping Barber Setup</div>
+                    <svg width="450" height="150" viewBox="0 0 450 150">
+                        <!-- Barber chair -->
+                        <rect x="20" y="50" width="80" height="60" fill="#1a365d"/>
+                        <text x="60" y="75" text-anchor="middle" fill="white" font-size="12">Barber</text>
+                        <text x="60" y="92" text-anchor="middle" fill="white" font-size="12">Chair</text>
+
+                        <!-- Waiting chairs -->
+                        <rect x="130" y="50" width="50" height="60" fill="#3182ce"/>
+                        <text x="155" y="85" text-anchor="middle" fill="white" font-size="11">W1</text>
+
+                        <rect x="190" y="50" width="50" height="60" fill="#3182ce"/>
+                        <text x="215" y="85" text-anchor="middle" fill="white" font-size="11">W2</text>
+
+                        <rect x="250" y="50" width="50" height="60" fill="#3182ce"/>
+                        <text x="275" y="85" text-anchor="middle" fill="white" font-size="11">W3</text>
+
+                        <rect x="310" y="50" width="50" height="60" fill="#e2e8f0" stroke="#3182ce" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="335" y="85" text-anchor="middle" fill="#3182ce" font-size="11">...</text>
+
+                        <!-- Door -->
+                        <rect x="390" y="40" width="40" height="80" fill="#2c5282"/>
+                        <text x="410" y="85" text-anchor="middle" fill="white" font-size="11">Door</text>
+
+                        <!-- Labels -->
+                        <text x="60" y="130" text-anchor="middle" fill="#4a5568" font-size="10">1 chair</text>
+                        <text x="220" y="130" text-anchor="middle" fill="#4a5568" font-size="10">n waiting chairs</text>
+                    </svg>
+                </div>
+
+                <h3>Solution Using Semaphores</h3>
+                <pre><code>semaphore customers = 0;    // Waiting customers
+semaphore barber = 0;       // Barber awake/asleep
+semaphore mutex = 1;        // For mutual exclusion
+int waiting = 0;            // Count of waiting customers
+const int n = 5;            // Number of waiting chairs
+
+// Barber Process
+do {
+    wait(customers);        // Sleep if no customers
+    wait(mutex);
+    waiting--;              // Customer moved to barber chair
+    signal(barber);         // Barber is ready
+    signal(mutex);
+
+    cut_hair();
+} while (true);
+
+// Customer Process
+do {
+    wait(mutex);
+    if (waiting < n) {      // If waiting chairs available
+        waiting++;          // Sit in waiting chair
+        signal(customers);  // Wake barber if sleeping
+        signal(mutex);
+        wait(barber);       // Wait for barber to be ready
+
+        get_haircut();
+    } else {
+        signal(mutex);      // No room, leave
+    }
+} while (true);</code></pre>
+
+                <h3>Key Invariants</h3>
+                <ul>
+                    <li>waiting <= n (never more customers waiting than chairs)</li>
+                    <li>Barber sleeps only when no customers are waiting</li>
+                    <li>Customer only gets haircut after signaling barber</li>
+                    <li>Mutual exclusion on waiting count prevents race conditions</li>
+                </ul>
+            </section>
+
+            <section id="ipc">
+                <h2>Inter-Process Communication (IPC)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Inter-Process Communication (IPC)</strong> refers to the mechanisms provided by the OS to allow processes to communicate and synchronize their actions.</p>
+                </div>
+
+                <h3>Why IPC is Needed</h3>
+                <ul>
+                    <li><strong>Information sharing:</strong> Multiple processes need access to same data</li>
+                    <li><strong>Computation speedup:</strong> Task divided among cooperating processes</li>
+                    <li><strong>Modularity:</strong> System functions divided into separate processes</li>
+                    <li><strong>Convenience:</strong> User works with multiple tasks simultaneously</li>
+                </ul>
+
+                <h3>IPC Models</h3>
+
+                <table>
+                    <tr>
+                        <th>Model</th>
+                        <th>Description</th>
+                        <th>Characteristics</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Shared Memory</strong></td>
+                        <td>Processes share a region of memory</td>
+                        <td>Fast; requires synchronization; suitable for large data</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Message Passing</strong></td>
+                        <td>Processes exchange messages</td>
+                        <td>Slower; easier to implement; suitable for small data</td>
+                    </tr>
+                </table>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: IPC Models</div>
+                    <svg width="500" height="200" viewBox="0 0 500 200">
+                        <!-- Shared Memory Model -->
+                        <text x="125" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">Shared Memory</text>
+
+                        <rect x="30" y="40" width="60" height="50" fill="#3182ce"/>
+                        <text x="60" y="70" text-anchor="middle" fill="white">P1</text>
+
+                        <rect x="160" y="40" width="60" height="50" fill="#3182ce"/>
+                        <text x="190" y="70" text-anchor="middle" fill="white">P2</text>
+
+                        <rect x="70" y="120" width="100" height="40" fill="#1a365d"/>
+                        <text x="120" y="145" text-anchor="middle" fill="white" font-size="12">Shared Memory</text>
+
+                        <line x1="60" y1="90" x2="100" y2="120" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="190" y1="90" x2="150" y2="120" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Message Passing Model -->
+                        <text x="375" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">Message Passing</text>
+
+                        <rect x="280" y="40" width="60" height="50" fill="#3182ce"/>
+                        <text x="310" y="70" text-anchor="middle" fill="white">P1</text>
+
+                        <rect x="410" y="40" width="60" height="50" fill="#3182ce"/>
+                        <text x="440" y="70" text-anchor="middle" fill="white">P2</text>
+
+                        <rect x="320" y="120" width="100" height="40" fill="#2c5282"/>
+                        <text x="370" y="145" text-anchor="middle" fill="white" font-size="12">Kernel</text>
+
+                        <line x1="310" y1="90" x2="340" y2="120" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="440" y1="90" x2="400" y2="120" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Messages -->
+                        <line x1="350" y1="120" x2="350" y2="55" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="390" y1="120" x2="390" y2="55" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                    </svg>
+                </div>
+
+                <h3>IPC Schemes</h3>
+
+                <h4>1. Pipes</h4>
+                <ul>
+                    <li>Unidirectional communication channel</li>
+                    <li>Data flows from one end to the other (FIFO)</li>
+                    <li>Ordinary pipes: Between parent-child processes</li>
+                    <li>Named pipes (FIFOs): Between unrelated processes</li>
+                </ul>
+
+                <h4>2. Message Queues</h4>
+                <ul>
+                    <li>Messages stored in a queue in kernel</li>
+                    <li>Processes read/write messages to queue</li>
+                    <li>Messages can have priorities</li>
+                </ul>
+
+                <h4>3. Shared Memory</h4>
+                <ul>
+                    <li>Fastest form of IPC</li>
+                    <li>Memory region shared between processes</li>
+                    <li>Requires explicit synchronization (semaphores)</li>
+                </ul>
+
+                <h4>4. Sockets</h4>
+                <ul>
+                    <li>Communication endpoints</li>
+                    <li>Can be used for same-machine or network communication</li>
+                    <li>Bidirectional</li>
+                </ul>
+
+                <h4>5. Signals</h4>
+                <ul>
+                    <li>Software interrupts for notification</li>
+                    <li>Limited information carried (signal number only)</li>
+                    <li>Used for exception handling, process termination</li>
+                </ul>
+
+                <h3>Process Generation</h3>
+                <p>Processes can create new processes:</p>
+
+                <pre><code>// Unix/Linux fork() example
+pid_t pid = fork();
+
+if (pid < 0) {
+    // Fork failed
+    error handling
+}
+else if (pid == 0) {
+    // Child process
+    // Can exec() to run different program
+    execlp("/bin/ls", "ls", NULL);
+}
+else {
+    // Parent process
+    // pid contains child's PID
+    wait(NULL);  // Wait for child to complete
+}</code></pre>
+
+                <h4>Process Tree</h4>
+                <p>Parent process creates child processes, forming a tree structure. In Unix, init (PID 1) is the root of all processes.</p>
+            </section>
+
+            <section id="examples">
+                <h2>Worked Examples</h2>
+
+                <h3>Example 1: Critical Section Requirements</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Consider the following proposed solution for 2 processes. Does it satisfy all CS requirements?</p>
+                    <pre><code>// Process P0                    // Process P1
+while (turn != 0);               while (turn != 1);
+// Critical Section              // Critical Section
+turn = 1;                        turn = 0;</code></pre>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li><strong>Mutual Exclusion:</strong> Yes. turn can only be 0 or 1, so only one process can be in CS.</li>
+                    <li><strong>Progress:</strong> No! If P0 executes CS and sets turn=1, then P0 cannot enter again until P1 enters and exits. If P1 doesn't want to enter, P0 waits forever (strict alternation).</li>
+                    <li><strong>Bounded Waiting:</strong> Yes (if both want to enter).</li>
+                </ul>
+                <p><strong>Verdict:</strong> Violates progress. Not a valid solution.</p>
+
+                <h3>Example 2: Semaphore Value Analysis</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A semaphore S is initialized to 3. After the following sequence of operations, what is the value of S and how many processes are waiting?</p>
+                    <p>P1: wait(S), P2: wait(S), P3: wait(S), P4: wait(S), P5: wait(S), P1: signal(S)</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <table>
+                    <tr>
+                        <th>Operation</th>
+                        <th>S Value After</th>
+                        <th>Processes Waiting</th>
+                    </tr>
+                    <tr><td>Initial</td><td>3</td><td>0</td></tr>
+                    <tr><td>P1: wait(S)</td><td>2</td><td>0</td></tr>
+                    <tr><td>P2: wait(S)</td><td>1</td><td>0</td></tr>
+                    <tr><td>P3: wait(S)</td><td>0</td><td>0</td></tr>
+                    <tr><td>P4: wait(S)</td><td>-1</td><td>1 (P4)</td></tr>
+                    <tr><td>P5: wait(S)</td><td>-2</td><td>2 (P4, P5)</td></tr>
+                    <tr><td>P1: signal(S)</td><td>-1</td><td>1 (P5) - P4 woken</td></tr>
+                </table>
+                <p><strong>Final Answer:</strong> S = -1, 1 process waiting</p>
+
+                <h3>Example 3: Producer-Consumer Analysis</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>In the producer-consumer solution, what happens if we swap the order of wait operations in the producer?</p>
+                    <pre><code>// Incorrect Producer
+wait(mutex);    // WRONG ORDER
+wait(empty);
+// add item
+signal(mutex);
+signal(full);</code></pre>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ol>
+                    <li>Producer acquires mutex (enters critical section)</li>
+                    <li>Buffer is full (empty = 0), so producer blocks on wait(empty)</li>
+                    <li>Consumer tries to remove item, but needs mutex (which producer holds)</li>
+                    <li>Consumer blocks on wait(mutex)</li>
+                    <li><strong>Deadlock!</strong> Producer waits for consumer to consume (needs empty), consumer waits for mutex</li>
+                </ol>
+                <p><strong>Lesson:</strong> Always acquire counting semaphores (empty/full) before mutex.</p>
+
+                <h3>Example 4: Dining Philosophers Deadlock</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Trace through the deadlock scenario in the naive dining philosophers solution.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <table>
+                    <tr>
+                        <th>Step</th>
+                        <th>Action</th>
+                        <th>Chopsticks Held</th>
+                    </tr>
+                    <tr><td>1</td><td>P0 picks up C0 (left)</td><td>P0:C0</td></tr>
+                    <tr><td>2</td><td>P1 picks up C1 (left)</td><td>P0:C0, P1:C1</td></tr>
+                    <tr><td>3</td><td>P2 picks up C2 (left)</td><td>P0:C0, P1:C1, P2:C2</td></tr>
+                    <tr><td>4</td><td>P3 picks up C3 (left)</td><td>P0:C0, P1:C1, P2:C2, P3:C3</td></tr>
+                    <tr><td>5</td><td>P4 picks up C4 (left)</td><td>All hold left chopstick</td></tr>
+                    <tr><td>6</td><td>All try to pick up right chopstick</td><td>All blocked - DEADLOCK</td></tr>
+                </table>
+                <p>Each philosopher holds their left chopstick and waits for right chopstick held by neighbor.</p>
+
+                <h3>Example 5: Peterson's Solution Trace</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Trace Peterson's algorithm when both P0 and P1 want to enter CS at the same time.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <table>
+                    <tr>
+                        <th>Time</th>
+                        <th>P0 Action</th>
+                        <th>P1 Action</th>
+                        <th>flag[0]</th>
+                        <th>flag[1]</th>
+                        <th>turn</th>
+                    </tr>
+                    <tr><td>1</td><td>flag[0]=true</td><td>-</td><td>T</td><td>F</td><td>?</td></tr>
+                    <tr><td>2</td><td>turn=1</td><td>flag[1]=true</td><td>T</td><td>T</td><td>1</td></tr>
+                    <tr><td>3</td><td>-</td><td>turn=0</td><td>T</td><td>T</td><td>0</td></tr>
+                    <tr><td>4</td><td>Check: flag[1]=T, turn=0, loops</td><td>Check: flag[0]=T, turn=0, exits loop</td><td>T</td><td>T</td><td>0</td></tr>
+                    <tr><td>5</td><td>Waiting...</td><td>Enters CS</td><td>T</td><td>T</td><td>0</td></tr>
+                    <tr><td>6</td><td>Waiting...</td><td>Exits CS, flag[1]=false</td><td>T</td><td>F</td><td>0</td></tr>
+                    <tr><td>7</td><td>flag[1]=F, exits loop, enters CS</td><td>-</td><td>T</td><td>F</td><td>0</td></tr>
+                </table>
+                <p>P1 enters first because turn=0 was the last write (P1's courtesy to P0 was overwritten by P0's courtesy to P1).</p>
+            </section>
+
+            <section id="summary" class="exam-section">
+                <h2>Unit II Summary</h2>
+
+                <h3>Key Definitions</h3>
+                <ul>
+                    <li><strong>Process:</strong> Program in execution with its resources</li>
+                    <li><strong>Concurrency:</strong> Multiple processes making progress in overlapping time</li>
+                    <li><strong>Race Condition:</strong> Outcome depends on order of execution</li>
+                    <li><strong>Critical Section:</strong> Code segment accessing shared resources</li>
+                    <li><strong>Mutual Exclusion:</strong> Only one process in CS at a time</li>
+                    <li><strong>Semaphore:</strong> Synchronization variable with wait() and signal()</li>
+                    <li><strong>Monitor:</strong> High-level synchronization construct with automatic mutual exclusion</li>
+                    <li><strong>Deadlock:</strong> Processes blocked forever, each waiting for the other</li>
+                    <li><strong>Starvation:</strong> A process never gets required resource</li>
+                    <li><strong>Context Switch:</strong> Saving/restoring process state when switching CPU</li>
+                </ul>
+
+                <h3>Important Algorithms</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Key Idea</th>
+                        <th>Limitation</th>
+                    </tr>
+                    <tr>
+                        <td>Peterson's Solution</td>
+                        <td>flag[i]=true; turn=j; while(flag[j] && turn==j);</td>
+                        <td>Only 2 processes</td>
+                    </tr>
+                    <tr>
+                        <td>Bakery Algorithm</td>
+                        <td>Take ticket, enter in order</td>
+                        <td>Complex, O(n) checking</td>
+                    </tr>
+                    <tr>
+                        <td>Test-and-Set</td>
+                        <td>Atomic read-modify-write</td>
+                        <td>Busy waiting</td>
+                    </tr>
+                    <tr>
+                        <td>Producer-Consumer</td>
+                        <td>mutex + empty + full semaphores</td>
+                        <td>Order of wait() matters</td>
+                    </tr>
+                </table>
+
+                <h3>Frequently Asked Exam Questions</h3>
+                <div class="exam-question">
+                    <strong>Q1:</strong> Explain Peterson's solution for the critical section problem. Prove it satisfies all three requirements. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q2:</strong> Solve the Producer-Consumer problem using semaphores. Explain why the order of wait() operations matters. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q3:</strong> Explain the Dining Philosophers problem. Provide at least two deadlock-free solutions. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q4:</strong> Differentiate between binary and counting semaphores with examples. [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q5:</strong> Compare shared memory and message passing IPC models. When would you use each? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q6:</strong> Explain the Readers-Writers problem. Give the solution for the first variant (readers preference). [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q7:</strong> What is a monitor? How does it differ from semaphores? Explain condition variables. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q8:</strong> Explain the concept of context switching. What information is saved? What is the overhead? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q9:</strong> Draw and explain the process state transition diagram. List all possible transitions. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q10:</strong> What are the three requirements for a solution to the critical section problem? Explain each. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q11:</strong> Explain the Sleeping Barber problem and its solution using semaphores. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q12:</strong> What is Lamport's Bakery Algorithm? How does it handle n processes? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q13:</strong> Explain Test-and-Set instruction. How is it used for mutual exclusion? Does it guarantee bounded waiting? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q14:</strong> What is a PCB? List and explain its contents. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q15:</strong> Differentiate between process and thread. What are the advantages of multithreading? [5-6 marks]
+                </div>
+
+                <h3>Common Student Mistakes</h3>
+                <ul>
+                    <li>Confusing progress with bounded waiting requirements</li>
+                    <li>Wrong order of wait() operations in producer-consumer (causes deadlock)</li>
+                    <li>Forgetting that semaphore operations must be atomic</li>
+                    <li>Not understanding why naive dining philosophers solution causes deadlock</li>
+                    <li>Mixing up the roles of turn and flag in Peterson's solution</li>
+                    <li>Thinking any process can unlock a mutex (only owner can)</li>
+                    <li>Confusing concurrency with parallelism</li>
+                    <li>Using if instead of while with Mesa-style condition variables</li>
+                    <li>Forgetting to draw process state diagrams when asked</li>
+                    <li>Not distinguishing between first and second readers-writers problems</li>
+                </ul>
+
+                <div class="summary-box">
+                    <h3>If You Remember Only 5 Things...</h3>
+                    <ol>
+                        <li><strong>CS Requirements:</strong> Mutual exclusion + Progress + Bounded waiting</li>
+                        <li><strong>Peterson's Key:</strong> flag shows intent, turn breaks ties (each gives priority to other)</li>
+                        <li><strong>Semaphore:</strong> wait() decrements, signal() increments (atomically)</li>
+                        <li><strong>Producer-Consumer:</strong> Order is wait(empty/full) THEN wait(mutex)</li>
+                        <li><strong>Dining Philosophers Deadlock:</strong> All pick left chopstick simultaneously</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="unit-nav">
+                <a href="unit1.html">Previous: Unit I</a>
+                <a href="unit3.html">Next: Unit III - CPU Scheduling & Deadlocks</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

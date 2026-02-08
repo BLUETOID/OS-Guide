@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit I: Introduction to Operating Systems</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="unit1.html" class="active">Unit I</a></li>
+                    <li><a href="unit2.html">Unit II</a></li>
+                    <li><a href="unit3.html">Unit III</a></li>
+                    <li><a href="unit4.html">Unit IV</a></li>
+                    <li><a href="unit5.html">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Unit I Contents</div>
+                <ul>
+                    <li><a href="#definition">Definition & Functions</a></li>
+                    <li><a href="#goals">Goals & Objectives</a></li>
+                    <li><a href="#evolution">Evolution of OS</a></li>
+                    <li><a href="#classification">Classification of OS</a></li>
+                    <li class="sub-item"><a href="#batch">Batch Systems</a></li>
+                    <li class="sub-item"><a href="#interactive">Interactive Systems</a></li>
+                    <li class="sub-item"><a href="#timesharing">Time-sharing Systems</a></li>
+                    <li class="sub-item"><a href="#realtime">Real-time Systems</a></li>
+                    <li class="sub-item"><a href="#multiprocessor">Multiprocessor Systems</a></li>
+                    <li class="sub-item"><a href="#multiuser">Multiuser Systems</a></li>
+                    <li class="sub-item"><a href="#multiprocess">Multiprocess Systems</a></li>
+                    <li class="sub-item"><a href="#multithreaded">Multithreaded Systems</a></li>
+                    <li><a href="#structure">OS Structure</a></li>
+                    <li class="sub-item"><a href="#layered">Layered Structure</a></li>
+                    <li class="sub-item"><a href="#components">System Components</a></li>
+                    <li class="sub-item"><a href="#services">OS Services</a></li>
+                    <li class="sub-item"><a href="#system-calls">System Calls</a></li>
+                    <li class="sub-item"><a href="#reentrant">Reentrant Kernels</a></li>
+                    <li class="sub-item"><a href="#kernel-comparison">Monolithic vs Microkernel</a></li>
+                    <li><a href="#examples">Worked Examples</a></li>
+                    <li><a href="#summary">Unit Summary</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Unit I: Introduction to Operating Systems</h1>
+
+            <section id="definition">
+                <h2>Operating System: Definition and Functions</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition 1: User Perspective</div>
+                    <p>An <strong>Operating System (OS)</strong> is system software that provides an interface between the user and the computer hardware, making the computer easier to use.</p>
+                </div>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition 2: System Perspective</div>
+                    <p>An <strong>Operating System</strong> is a resource manager that controls and coordinates the use of hardware among various application programs for various users.</p>
+                </div>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition 3: Silberschatz (Textbook)</div>
+                    <p>An <strong>Operating System</strong> is a program that acts as an intermediary between a user of a computer and the computer hardware. The purpose of an operating system is to provide an environment in which a user can execute programs in a convenient and efficient manner.</p>
+                </div>
+
+                <h3>Two Main Views of Operating System</h3>
+
+                <table>
+                    <tr>
+                        <th>View</th>
+                        <th>Description</th>
+                        <th>Focus</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Extended Machine (Top-down view)</strong></td>
+                        <td>OS provides abstractions that hide hardware complexity. Users see files instead of disk sectors, processes instead of CPU cycles.</td>
+                        <td>Convenience, ease of use</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Resource Manager (Bottom-up view)</strong></td>
+                        <td>OS manages hardware resources (CPU, memory, I/O devices) and allocates them to programs efficiently and fairly.</td>
+                        <td>Efficiency, fair allocation</td>
+                    </tr>
+                </table>
+
+                <h3>Why Operating Systems Exist</h3>
+                <p>Without an operating system, every program would need to:</p>
+                <ul>
+                    <li>Directly interact with hardware using machine-specific instructions</li>
+                    <li>Manage its own memory allocation and deallocation</li>
+                    <li>Handle all I/O operations independently</li>
+                    <li>Coordinate with other programs manually</li>
+                    <li>Implement its own security and protection mechanisms</li>
+                    <li>Handle hardware failures and errors</li>
+                </ul>
+
+                <h3>Functions of an Operating System</h3>
+
+                <h4>1. Process Management</h4>
+                <p>A process is a program in execution. The OS is responsible for:</p>
+                <ul>
+                    <li><strong>Process creation and termination:</strong> Starting new processes and cleaning up finished ones</li>
+                    <li><strong>Process scheduling:</strong> Deciding which process gets CPU and for how long</li>
+                    <li><strong>Process synchronization:</strong> Coordinating processes that share resources</li>
+                    <li><strong>Process communication:</strong> Enabling data exchange between processes</li>
+                    <li><strong>Deadlock handling:</strong> Preventing, detecting, and resolving deadlocks</li>
+                </ul>
+
+                <h4>2. Memory Management</h4>
+                <p>Memory is a critical resource that must be managed carefully:</p>
+                <ul>
+                    <li><strong>Memory allocation:</strong> Assigning memory to processes as needed</li>
+                    <li><strong>Memory deallocation:</strong> Reclaiming memory when processes finish</li>
+                    <li><strong>Memory protection:</strong> Preventing processes from accessing each other's memory</li>
+                    <li><strong>Virtual memory:</strong> Using disk as an extension of RAM</li>
+                    <li><strong>Memory mapping:</strong> Translating logical addresses to physical addresses</li>
+                </ul>
+
+                <h4>3. File System Management</h4>
+                <p>The file system provides a logical view of storage:</p>
+                <ul>
+                    <li><strong>File operations:</strong> Create, delete, read, write, append, seek</li>
+                    <li><strong>Directory management:</strong> Organize files in hierarchical structure</li>
+                    <li><strong>Access control:</strong> Permissions (read, write, execute)</li>
+                    <li><strong>Space allocation:</strong> Managing disk blocks for files</li>
+                    <li><strong>Free space management:</strong> Tracking available disk space</li>
+                </ul>
+
+                <h4>4. I/O System Management</h4>
+                <p>The I/O subsystem hides device-specific details:</p>
+                <ul>
+                    <li><strong>Device drivers:</strong> Software to control specific hardware</li>
+                    <li><strong>Buffering:</strong> Holding data temporarily during transfer</li>
+                    <li><strong>Caching:</strong> Keeping frequently used data in fast memory</li>
+                    <li><strong>Spooling:</strong> Queuing operations for slow devices (printers)</li>
+                    <li><strong>Device scheduling:</strong> Ordering device requests for efficiency</li>
+                </ul>
+
+                <h4>5. Security and Protection</h4>
+                <ul>
+                    <li><strong>User authentication:</strong> Verifying user identity</li>
+                    <li><strong>Access control:</strong> Determining who can access what</li>
+                    <li><strong>Encryption:</strong> Protecting sensitive data</li>
+                    <li><strong>Auditing:</strong> Logging security-relevant events</li>
+                    <li><strong>Malware protection:</strong> Detecting and preventing threats</li>
+                </ul>
+
+                <h4>6. Networking</h4>
+                <ul>
+                    <li>Protocol stack implementation (TCP/IP)</li>
+                    <li>Socket interface for applications</li>
+                    <li>Network device management</li>
+                    <li>Distributed file systems</li>
+                </ul>
+
+                <h4>7. User Interface</h4>
+                <ul>
+                    <li><strong>Command-Line Interface (CLI):</strong> Text-based commands (bash, PowerShell)</li>
+                    <li><strong>Graphical User Interface (GUI):</strong> Visual interface (Windows, macOS, GNOME)</li>
+                    <li><strong>Touch Interface:</strong> For mobile devices</li>
+                    <li><strong>Batch Interface:</strong> For automated script execution</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: OS as an Intermediary</div>
+                    <svg width="500" height="300" viewBox="0 0 500 300">
+                        <!-- Users layer -->
+                        <rect x="50" y="20" width="400" height="50" fill="#1a365d"/>
+                        <text x="250" y="50" text-anchor="middle" fill="white" font-weight="bold">Users (End Users, Programmers, System Administrators)</text>
+
+                        <!-- Applications layer -->
+                        <rect x="50" y="80" width="120" height="40" fill="#3182ce"/>
+                        <text x="110" y="105" text-anchor="middle" fill="white" font-size="12">Compilers</text>
+                        <rect x="180" y="80" width="120" height="40" fill="#3182ce"/>
+                        <text x="240" y="105" text-anchor="middle" fill="white" font-size="12">Browsers</text>
+                        <rect x="310" y="80" width="140" height="40" fill="#3182ce"/>
+                        <text x="380" y="105" text-anchor="middle" fill="white" font-size="12">Word Processors</text>
+
+                        <!-- OS layer -->
+                        <rect x="50" y="140" width="400" height="70" fill="#2c5282"/>
+                        <text x="250" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Operating System</text>
+                        <text x="250" y="185" text-anchor="middle" fill="white" font-size="11">(Process Mgmt | Memory Mgmt | File Systems | I/O | Security)</text>
+                        <text x="250" y="200" text-anchor="middle" fill="white" font-size="10">Resource Manager + Extended Machine</text>
+
+                        <!-- Hardware layer -->
+                        <rect x="50" y="230" width="100" height="50" fill="#1a365d"/>
+                        <text x="100" y="260" text-anchor="middle" fill="white" font-size="11">CPU</text>
+                        <rect x="160" y="230" width="100" height="50" fill="#1a365d"/>
+                        <text x="210" y="260" text-anchor="middle" fill="white" font-size="11">Memory</text>
+                        <rect x="270" y="230" width="100" height="50" fill="#1a365d"/>
+                        <text x="320" y="260" text-anchor="middle" fill="white" font-size="11">Disks</text>
+                        <rect x="380" y="230" width="70" height="50" fill="#1a365d"/>
+                        <text x="415" y="260" text-anchor="middle" fill="white" font-size="11">I/O</text>
+                    </svg>
+                </div>
+
+                <div class="misconception">
+                    <div class="misconception-title">Common Misconception</div>
+                    <p><strong>Misconception:</strong> The OS is the same as the user interface (desktop, icons).</p>
+                    <p><strong>Reality:</strong> The GUI is just one component. The OS kernel runs in the background, managing processes, memory, and hardware even when no user interface is active. You can have an OS without a GUI (servers often run this way).</p>
+                </div>
+
+                <div class="misconception">
+                    <div class="misconception-title">Common Misconception</div>
+                    <p><strong>Misconception:</strong> The operating system is a single program.</p>
+                    <p><strong>Reality:</strong> An OS is a collection of programs including the kernel, system utilities, libraries, and services. The kernel is the core, but many components work together.</p>
+                </div>
+            </section>
+
+            <section id="goals">
+                <h2>Goals and Objectives of Operating Systems</h2>
+
+                <h3>Primary Goals</h3>
+                <table>
+                    <tr>
+                        <th>Goal</th>
+                        <th>Description</th>
+                        <th>How OS Achieves It</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Convenience</strong></td>
+                        <td>Make the computer easier to use</td>
+                        <td>Provides abstractions, hides hardware complexity</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Efficiency</strong></td>
+                        <td>Use hardware resources optimally</td>
+                        <td>Scheduling algorithms, memory management</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ability to Evolve</strong></td>
+                        <td>Support new hardware and features</td>
+                        <td>Modular design, device drivers, updates</td>
+                    </tr>
+                </table>
+
+                <h3>Secondary Goals</h3>
+                <ul>
+                    <li><strong>Reliability:</strong> System should work correctly and consistently</li>
+                    <li><strong>Security:</strong> Protect against unauthorized access</li>
+                    <li><strong>Scalability:</strong> Handle increasing workloads</li>
+                    <li><strong>Portability:</strong> Run on different hardware platforms</li>
+                    <li><strong>Throughput:</strong> Maximize work done per unit time</li>
+                    <li><strong>Response Time:</strong> Minimize time from request to response</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Trade-offs</div>
+                    <p>These goals often conflict. For example:</p>
+                    <ul>
+                        <li>Security measures may reduce convenience</li>
+                        <li>Higher throughput may increase response time</li>
+                        <li>Portability may reduce efficiency</li>
+                    </ul>
+                    <p>OS designers must balance these trade-offs based on the system's intended use.</p>
+                </div>
+            </section>
+
+            <section id="evolution">
+                <h2>Evolution of Operating Systems</h2>
+
+                <table>
+                    <tr>
+                        <th>Generation</th>
+                        <th>Period</th>
+                        <th>Technology</th>
+                        <th>OS Characteristics</th>
+                    </tr>
+                    <tr>
+                        <td><strong>First</strong></td>
+                        <td>1945-1955</td>
+                        <td>Vacuum tubes, plugboards</td>
+                        <td>No OS; direct hardware programming</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Second</strong></td>
+                        <td>1955-1965</td>
+                        <td>Transistors, batch systems</td>
+                        <td>Simple batch OS, job sequencing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Third</strong></td>
+                        <td>1965-1980</td>
+                        <td>Integrated circuits</td>
+                        <td>Multiprogramming, time-sharing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fourth</strong></td>
+                        <td>1980-Present</td>
+                        <td>LSI/VLSI, personal computers</td>
+                        <td>GUI, networking, multiprocessing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fifth</strong></td>
+                        <td>Present-Future</td>
+                        <td>Mobile, cloud, IoT</td>
+                        <td>Distributed, real-time, embedded</td>
+                    </tr>
+                </table>
+
+                <h3>Key Milestones</h3>
+                <ul>
+                    <li><strong>1956:</strong> GM-NAA I/O - first OS for IBM 704</li>
+                    <li><strong>1964:</strong> IBM OS/360 - first family of compatible OS</li>
+                    <li><strong>1969:</strong> UNIX developed at Bell Labs</li>
+                    <li><strong>1981:</strong> MS-DOS released with IBM PC</li>
+                    <li><strong>1983:</strong> GNU project started (free software)</li>
+                    <li><strong>1985:</strong> Windows 1.0 released</li>
+                    <li><strong>1991:</strong> Linux kernel released</li>
+                    <li><strong>2007:</strong> iOS released</li>
+                    <li><strong>2008:</strong> Android released</li>
+                </ul>
+            </section>
+
+            <section id="classification">
+                <h2>Classification of Operating Systems</h2>
+                <p>Operating systems can be classified based on their processing capabilities, user interaction, and system architecture.</p>
+
+                <section id="batch">
+                    <h3>1. Batch Operating Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>batch operating system</strong> collects similar jobs into batches and executes them sequentially without user interaction during execution. A resident monitor program automatically sequences through the jobs.</p>
+                    </div>
+
+                    <h4>How Batch Systems Work</h4>
+                    <ol>
+                        <li>Jobs are submitted (historically on punch cards)</li>
+                        <li>Operator groups similar jobs into batches</li>
+                        <li>Batch is loaded into computer</li>
+                        <li>Resident monitor executes jobs one by one</li>
+                        <li>Output is produced (historically printed)</li>
+                        <li>Next batch is loaded</li>
+                    </ol>
+
+                    <h4>Characteristics</h4>
+                    <ul>
+                        <li>No direct interaction between user and computer during execution</li>
+                        <li>Jobs with similar requirements are grouped together</li>
+                        <li>Resident monitor program manages job sequencing</li>
+                        <li>Turnaround time can be hours or days</li>
+                        <li>Uses Job Control Language (JCL) for job specifications</li>
+                    </ul>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Batch System Workflow</div>
+                        <svg width="500" height="150" viewBox="0 0 500 150">
+                            <rect x="20" y="50" width="80" height="50" fill="#1a365d"/>
+                            <text x="60" y="80" text-anchor="middle" fill="white" font-size="11">Job</text>
+                            <text x="60" y="92" text-anchor="middle" fill="white" font-size="11">Submission</text>
+
+                            <rect x="130" y="50" width="80" height="50" fill="#2c5282"/>
+                            <text x="170" y="80" text-anchor="middle" fill="white" font-size="11">Job</text>
+                            <text x="170" y="92" text-anchor="middle" fill="white" font-size="11">Queue</text>
+
+                            <rect x="240" y="50" width="80" height="50" fill="#3182ce"/>
+                            <text x="280" y="80" text-anchor="middle" fill="white" font-size="11">CPU</text>
+                            <text x="280" y="92" text-anchor="middle" fill="white" font-size="11">Processing</text>
+
+                            <rect x="350" y="50" width="80" height="50" fill="#2c5282"/>
+                            <text x="390" y="80" text-anchor="middle" fill="white" font-size="11">Output</text>
+                            <text x="390" y="92" text-anchor="middle" fill="white" font-size="11">Queue</text>
+
+                            <polygon points="105,75 125,70 125,80" fill="#1a365d"/>
+                            <polygon points="215,75 235,70 235,80" fill="#1a365d"/>
+                            <polygon points="325,75 345,70 345,80" fill="#1a365d"/>
+                            <polygon points="435,75 455,70 455,80" fill="#1a365d"/>
+
+                            <text x="250" y="130" text-anchor="middle" fill="#4a5568" font-size="10">Jobs processed sequentially, no user interaction</text>
+                        </svg>
+                    </div>
+
+                    <h4>Advantages</h4>
+                    <ul>
+                        <li>Reduced idle time between jobs</li>
+                        <li>Efficient for repetitive, non-interactive tasks</li>
+                        <li>Good CPU utilization for long-running jobs</li>
+                        <li>Reduced operator intervention</li>
+                    </ul>
+
+                    <h4>Disadvantages</h4>
+                    <ul>
+                        <li>No user interaction during execution</li>
+                        <li>Difficult to debug programs (no immediate feedback)</li>
+                        <li>Long turnaround time</li>
+                        <li>CPU idle during I/O operations</li>
+                        <li>Priority scheduling difficult</li>
+                    </ul>
+
+                    <p><strong>Historical Examples:</strong> IBM FMS (FORTRAN Monitor System), IBSYS</p>
+                    <p><strong>Modern Usage:</strong> Payroll processing, bank statement generation, data warehousing ETL jobs</p>
+                </section>
+
+                <section id="interactive">
+                    <h3>2. Interactive Operating Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>An <strong>interactive operating system</strong> (also called online processing) allows direct communication between the user and the system, providing immediate responses to user commands.</p>
+                    </div>
+
+                    <h4>Characteristics</h4>
+                    <ul>
+                        <li>User interacts directly with the computer while programs execute</li>
+                        <li>Provides immediate feedback to user actions</li>
+                        <li>Uses command-line or graphical interfaces</li>
+                        <li>Supports foreground and background processes</li>
+                        <li>Response time is typically seconds or less</li>
+                    </ul>
+
+                    <h4>Comparison: Batch vs Interactive</h4>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Batch</th>
+                            <th>Interactive</th>
+                        </tr>
+                        <tr>
+                            <td>User Interaction</td>
+                            <td>None during execution</td>
+                            <td>Continuous</td>
+                        </tr>
+                        <tr>
+                            <td>Response Time</td>
+                            <td>Hours/Days</td>
+                            <td>Seconds</td>
+                        </tr>
+                        <tr>
+                            <td>Debugging</td>
+                            <td>Difficult</td>
+                            <td>Easy</td>
+                        </tr>
+                        <tr>
+                            <td>CPU Utilization</td>
+                            <td>Can be high</td>
+                            <td>Variable</td>
+                        </tr>
+                        <tr>
+                            <td>Best For</td>
+                            <td>Large, repetitive jobs</td>
+                            <td>Development, general use</td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Examples:</strong> MS-DOS, early Unix shells, modern desktop operating systems</p>
+                </section>
+
+                <section id="timesharing">
+                    <h3>3. Time-Sharing Operating Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>time-sharing operating system</strong> (also called multitasking) allows multiple users to simultaneously use a computer by allocating small time slices (quanta) to each user's process in rapid succession.</p>
+                    </div>
+
+                    <h4>Why Time-Sharing Was Developed</h4>
+                    <p>In the 1960s, computers were extremely expensive. Time-sharing was developed to:</p>
+                    <ul>
+                        <li>Allow multiple users to share one expensive computer</li>
+                        <li>Provide interactive computing to each user</li>
+                        <li>Maximize resource utilization</li>
+                        <li>Reduce computing costs per user</li>
+                    </ul>
+
+                    <h4>How Time-Sharing Works</h4>
+                    <ol>
+                        <li>Each user connects via a terminal</li>
+                        <li>OS assigns a time quantum (e.g., 100ms) to each process</li>
+                        <li>CPU rapidly switches between processes</li>
+                        <li>Each user perceives they have dedicated access</li>
+                        <li>When time quantum expires, process is preempted</li>
+                    </ol>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Time-Sharing System</div>
+                        <svg width="450" height="200" viewBox="0 0 450 200">
+                            <!-- Users -->
+                            <rect x="20" y="20" width="60" height="40" fill="#3182ce"/>
+                            <text x="50" y="45" text-anchor="middle" fill="white" font-size="10">User 1</text>
+                            <rect x="90" y="20" width="60" height="40" fill="#3182ce"/>
+                            <text x="120" y="45" text-anchor="middle" fill="white" font-size="10">User 2</text>
+                            <rect x="160" y="20" width="60" height="40" fill="#3182ce"/>
+                            <text x="190" y="45" text-anchor="middle" fill="white" font-size="10">User 3</text>
+                            <text x="240" y="45" fill="#4a5568">...</text>
+                            <rect x="260" y="20" width="60" height="40" fill="#3182ce"/>
+                            <text x="290" y="45" text-anchor="middle" fill="white" font-size="10">User N</text>
+
+                            <!-- Lines to CPU -->
+                            <line x1="50" y1="60" x2="200" y2="100" stroke="#1a365d" stroke-width="1"/>
+                            <line x1="120" y1="60" x2="200" y2="100" stroke="#1a365d" stroke-width="1"/>
+                            <line x1="190" y1="60" x2="200" y2="100" stroke="#1a365d" stroke-width="1"/>
+                            <line x1="290" y1="60" x2="200" y2="100" stroke="#1a365d" stroke-width="1"/>
+
+                            <!-- CPU -->
+                            <rect x="150" y="100" width="100" height="50" fill="#1a365d"/>
+                            <text x="200" y="130" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                            <!-- Time slices -->
+                            <rect x="50" y="170" width="30" height="20" fill="#3182ce"/>
+                            <text x="65" y="185" text-anchor="middle" fill="white" font-size="9">U1</text>
+                            <rect x="80" y="170" width="30" height="20" fill="#2c5282"/>
+                            <text x="95" y="185" text-anchor="middle" fill="white" font-size="9">U2</text>
+                            <rect x="110" y="170" width="30" height="20" fill="#3182ce"/>
+                            <text x="125" y="185" text-anchor="middle" fill="white" font-size="9">U3</text>
+                            <rect x="140" y="170" width="30" height="20" fill="#2c5282"/>
+                            <text x="155" y="185" text-anchor="middle" fill="white" font-size="9">UN</text>
+                            <rect x="170" y="170" width="30" height="20" fill="#3182ce"/>
+                            <text x="185" y="185" text-anchor="middle" fill="white" font-size="9">U1</text>
+                            <rect x="200" y="170" width="30" height="20" fill="#2c5282"/>
+                            <text x="215" y="185" text-anchor="middle" fill="white" font-size="9">U2</text>
+                            <text x="250" y="185" fill="#4a5568">...</text>
+
+                            <text x="350" y="185" fill="#4a5568" font-size="10">Time quantum ~10-100ms</text>
+                        </svg>
+                    </div>
+
+                    <h4>Key Concepts</h4>
+                    <table>
+                        <tr>
+                            <th>Term</th>
+                            <th>Description</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Time Quantum/Slice</strong></td>
+                            <td>Maximum time a process can run before being preempted (typically 10-100ms)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Context Switch</strong></td>
+                            <td>Saving state of current process and loading state of next process</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Response Time</strong></td>
+                            <td>Time from command submission to first output</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Interactive User</strong></td>
+                            <td>User actively issuing commands and expecting quick responses</td>
+                        </tr>
+                    </table>
+
+                    <h4>Advantages</h4>
+                    <ul>
+                        <li>Multiple users can use the system simultaneously</li>
+                        <li>Reduced response time compared to batch systems</li>
+                        <li>Better CPU utilization (switch during I/O waits)</li>
+                        <li>Each user feels they have dedicated access</li>
+                        <li>Promotes interactive program development</li>
+                    </ul>
+
+                    <h4>Disadvantages</h4>
+                    <ul>
+                        <li>Complex scheduling algorithms required</li>
+                        <li>Security concerns with multiple users</li>
+                        <li>Overhead from context switching</li>
+                        <li>Requires memory protection mechanisms</li>
+                        <li>Risk of system saturation with too many users</li>
+                    </ul>
+
+                    <p><strong>Examples:</strong> UNIX, Multics, VMS, Linux, Windows</p>
+                </section>
+
+                <section id="realtime">
+                    <h3>4. Real-Time Operating Systems (RTOS)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>real-time operating system</strong> guarantees response to events within strict timing constraints. The correctness of the system depends not only on the logical result of computation but also on the time at which the results are produced.</p>
+                    </div>
+
+                    <h4>Types of Real-Time Systems</h4>
+
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Deadline Requirement</th>
+                            <th>Consequence of Missing Deadline</th>
+                            <th>Examples</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Hard Real-Time</strong></td>
+                            <td>Absolute - must always be met</td>
+                            <td>System failure, catastrophic consequences</td>
+                            <td>Aircraft autopilot, pacemakers, nuclear reactor control, anti-lock brakes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Firm Real-Time</strong></td>
+                            <td>Important but occasional miss tolerable</td>
+                            <td>Result becomes worthless but no catastrophe</td>
+                            <td>Financial trading systems, assembly line robots</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Soft Real-Time</strong></td>
+                            <td>Preferred but not critical</td>
+                            <td>Degraded quality, but acceptable</td>
+                            <td>Video streaming, gaming, multimedia players</td>
+                        </tr>
+                    </table>
+
+                    <h4>Characteristics of RTOS</h4>
+                    <ul>
+                        <li><strong>Deterministic behavior:</strong> Predictable, bounded response times</li>
+                        <li><strong>Priority-based scheduling:</strong> High priority tasks always run first</li>
+                        <li><strong>Minimal interrupt latency:</strong> Quick response to hardware events</li>
+                        <li><strong>Small footprint:</strong> Minimal OS overhead</li>
+                        <li><strong>Often lack virtual memory:</strong> To avoid unpredictable page faults</li>
+                        <li><strong>Preemptive kernel:</strong> High priority task can interrupt anything</li>
+                    </ul>
+
+                    <h4>Key Metrics</h4>
+                    <ul>
+                        <li><strong>Worst-case execution time (WCET):</strong> Maximum time a task can take</li>
+                        <li><strong>Interrupt latency:</strong> Time from interrupt to handler execution</li>
+                        <li><strong>Jitter:</strong> Variation in response time</li>
+                        <li><strong>Deadline miss ratio:</strong> Percentage of missed deadlines (should be 0 for hard RT)</li>
+                    </ul>
+
+                    <div class="info-box important">
+                        <div class="info-box-title">Hard vs Soft Real-Time Example</div>
+                        <p><strong>Hard Real-Time:</strong> An anti-lock braking system must respond within 10ms. If it takes 15ms, the car could skid and crash.</p>
+                        <p><strong>Soft Real-Time:</strong> A video player should display 30 frames per second. If it occasionally drops to 28 fps, the video stutters slightly but continues playing.</p>
+                    </div>
+
+                    <p><strong>Examples:</strong> VxWorks, QNX, RTLinux, FreeRTOS, Windows CE, LynxOS</p>
+                </section>
+
+                <section id="multiprocessor">
+                    <h3>5. Multiprocessor Operating Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>multiprocessor operating system</strong> manages a computer with two or more CPUs that share main memory and peripheral devices, enabling true parallel execution.</p>
+                    </div>
+
+                    <h4>Types of Multiprocessor Systems</h4>
+
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Characteristics</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Symmetric Multiprocessing (SMP)</strong></td>
+                            <td>All processors are equal peers</td>
+                            <td>Any processor can run OS or user code; shared memory; most common today</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Asymmetric Multiprocessing (AMP)</strong></td>
+                            <td>One master processor controls others</td>
+                            <td>Master handles OS and I/O; slaves handle user tasks; simpler but less efficient</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NUMA (Non-Uniform Memory Access)</strong></td>
+                            <td>Processors have local and remote memory</td>
+                            <td>Local memory access faster; used in large systems</td>
+                        </tr>
+                    </table>
+
+                    <h4>Advantages of Multiprocessing</h4>
+                    <ul>
+                        <li><strong>Increased throughput:</strong> N processors can do N times the work (ideally)</li>
+                        <li><strong>Economy of scale:</strong> Cheaper than N separate systems</li>
+                        <li><strong>Increased reliability:</strong> Failure of one CPU doesn't halt system (graceful degradation)</li>
+                        <li><strong>True parallelism:</strong> Multiple processes execute simultaneously</li>
+                    </ul>
+
+                    <h4>Challenges</h4>
+                    <ul>
+                        <li>Cache coherence (keeping caches synchronized)</li>
+                        <li>Memory contention (multiple CPUs accessing same memory)</li>
+                        <li>Load balancing (distributing work evenly)</li>
+                        <li>Synchronization overhead</li>
+                    </ul>
+
+                    <p><strong>Examples:</strong> Modern Linux, Windows Server, macOS (all support SMP)</p>
+                </section>
+
+                <section id="multiuser">
+                    <h3>6. Multiuser Operating Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>multiuser operating system</strong> allows multiple users to access the computer system simultaneously, each with their own terminal, session, and protected environment.</p>
+                    </div>
+
+                    <h4>Key Requirements</h4>
+                    <ul>
+                        <li><strong>User authentication:</strong> Login/password, biometrics</li>
+                        <li><strong>User accounts:</strong> Separate home directories, preferences</li>
+                        <li><strong>Access control:</strong> File permissions, resource quotas</li>
+                        <li><strong>Process isolation:</strong> Users cannot interfere with each other</li>
+                        <li><strong>Resource accounting:</strong> Track usage per user</li>
+                        <li><strong>Fair scheduling:</strong> No user monopolizes resources</li>
+                    </ul>
+
+                    <h4>Multiuser vs Single-user</h4>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Single-user</th>
+                            <th>Multiuser</th>
+                        </tr>
+                        <tr>
+                            <td>Users</td>
+                            <td>One at a time</td>
+                            <td>Many simultaneously</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication</td>
+                            <td>Optional</td>
+                            <td>Required</td>
+                        </tr>
+                        <tr>
+                            <td>Protection</td>
+                            <td>Minimal</td>
+                            <td>Essential</td>
+                        </tr>
+                        <tr>
+                            <td>Complexity</td>
+                            <td>Lower</td>
+                            <td>Higher</td>
+                        </tr>
+                        <tr>
+                            <td>Examples</td>
+                            <td>MS-DOS, Windows 95</td>
+                            <td>UNIX, Linux, Windows Server</td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Examples:</strong> UNIX, Linux, Windows Server, macOS, mainframe systems</p>
+                </section>
+
+                <section id="multiprocess">
+                    <h3>7. Multiprocess (Multitasking) Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>multiprocess system</strong> (multitasking) allows multiple processes to execute concurrently, sharing the CPU through context switching, giving the illusion of simultaneous execution.</p>
+                    </div>
+
+                    <h4>Types of Multitasking</h4>
+
+                    <table>
+                        <tr>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Control</th>
+                            <th>Risk</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Preemptive Multitasking</strong></td>
+                            <td>OS can forcibly interrupt any running process</td>
+                            <td>OS has full control via timer interrupts</td>
+                            <td>Low - misbehaving process cannot block others</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cooperative Multitasking</strong></td>
+                            <td>Process must voluntarily yield CPU</td>
+                            <td>Process controls when to give up CPU</td>
+                            <td>High - one misbehaving process can freeze system</td>
+                        </tr>
+                    </table>
+
+                    <h4>How Preemptive Multitasking Works</h4>
+                    <ol>
+                        <li>Timer interrupt fires at regular intervals (e.g., every 10ms)</li>
+                        <li>Interrupt handler invokes scheduler</li>
+                        <li>Scheduler decides if current process should continue or be replaced</li>
+                        <li>If replaced, context (registers, PC, etc.) is saved to PCB</li>
+                        <li>New process's context is loaded</li>
+                        <li>New process resumes execution</li>
+                    </ol>
+
+                    <p><strong>Historical Note:</strong> Windows 3.1 and classic Mac OS used cooperative multitasking. Windows 95/NT and Mac OS X switched to preemptive.</p>
+
+                    <p><strong>Examples:</strong> All modern desktop and mobile OS (Windows, macOS, Linux, iOS, Android)</p>
+                </section>
+
+                <section id="multithreaded">
+                    <h3>8. Multithreaded Systems</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>multithreaded system</strong> supports multiple threads of execution within a single process, allowing concurrent execution of different parts of the same program with shared memory space.</p>
+                    </div>
+
+                    <h4>Thread vs Process - Detailed Comparison</h4>
+
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Process</th>
+                            <th>Thread</th>
+                        </tr>
+                        <tr>
+                            <td>Definition</td>
+                            <td>Program in execution</td>
+                            <td>Lightweight process, unit of CPU scheduling</td>
+                        </tr>
+                        <tr>
+                            <td>Memory Space</td>
+                            <td>Separate address space</td>
+                            <td>Shared address space (within process)</td>
+                        </tr>
+                        <tr>
+                            <td>Resources</td>
+                            <td>Has own resources (files, memory)</td>
+                            <td>Shares process resources</td>
+                        </tr>
+                        <tr>
+                            <td>Communication</td>
+                            <td>IPC required (pipes, sockets)</td>
+                            <td>Direct memory sharing</td>
+                        </tr>
+                        <tr>
+                            <td>Creation Time</td>
+                            <td>Slow (new address space)</td>
+                            <td>Fast (shares existing space)</td>
+                        </tr>
+                        <tr>
+                            <td>Context Switch</td>
+                            <td>Expensive (full context)</td>
+                            <td>Cheaper (partial context)</td>
+                        </tr>
+                        <tr>
+                            <td>Crash Impact</td>
+                            <td>Other processes unaffected</td>
+                            <td>Crash affects entire process</td>
+                        </tr>
+                        <tr>
+                            <td>What's Unique</td>
+                            <td>Address space, global variables</td>
+                            <td>Stack, registers, program counter</td>
+                        </tr>
+                    </table>
+
+                    <h4>Advantages of Multithreading</h4>
+                    <ul>
+                        <li><strong>Responsiveness:</strong> UI thread remains active while worker threads perform tasks</li>
+                        <li><strong>Resource sharing:</strong> Threads share code, data, and files automatically</li>
+                        <li><strong>Economy:</strong> Thread creation 10-100x faster than process creation</li>
+                        <li><strong>Scalability:</strong> Can utilize multiple CPU cores</li>
+                        <li><strong>Simplified programming:</strong> Natural model for concurrent activities</li>
+                    </ul>
+
+                    <h4>Thread Implementation Models</h4>
+                    <table>
+                        <tr>
+                            <th>Model</th>
+                            <th>Description</th>
+                            <th>Pros</th>
+                            <th>Cons</th>
+                        </tr>
+                        <tr>
+                            <td><strong>User-Level Threads</strong></td>
+                            <td>Managed entirely by user library; kernel unaware</td>
+                            <td>Fast creation/switching; portable</td>
+                            <td>One blocked thread blocks all; can't use multiple CPUs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kernel-Level Threads</strong></td>
+                            <td>Managed by OS kernel</td>
+                            <td>True parallelism; one blocked doesn't block others</td>
+                            <td>Slower creation/switching than user-level</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hybrid</strong></td>
+                            <td>Many user threads mapped to fewer kernel threads</td>
+                            <td>Best of both worlds</td>
+                            <td>Complex implementation</td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Examples:</strong> Web browsers (tabs/rendering), word processors (spell-check, auto-save), web servers (handle multiple requests)</p>
+                </section>
+
+                <h3>Classification Summary Table</h3>
+                <table>
+                    <tr>
+                        <th>OS Type</th>
+                        <th>Key Feature</th>
+                        <th>Response Time</th>
+                        <th>Best For</th>
+                    </tr>
+                    <tr>
+                        <td>Batch</td>
+                        <td>No user interaction</td>
+                        <td>Hours/Days</td>
+                        <td>Large repetitive jobs</td>
+                    </tr>
+                    <tr>
+                        <td>Interactive</td>
+                        <td>Direct user communication</td>
+                        <td>Seconds</td>
+                        <td>General desktop use</td>
+                    </tr>
+                    <tr>
+                        <td>Time-sharing</td>
+                        <td>Multiple users share CPU</td>
+                        <td>Sub-second</td>
+                        <td>Multi-user environments</td>
+                    </tr>
+                    <tr>
+                        <td>Real-time</td>
+                        <td>Timing guarantees</td>
+                        <td>Milliseconds</td>
+                        <td>Critical/embedded systems</td>
+                    </tr>
+                    <tr>
+                        <td>Multiprocessor</td>
+                        <td>Multiple CPUs</td>
+                        <td>Varies</td>
+                        <td>High-performance computing</td>
+                    </tr>
+                    <tr>
+                        <td>Multiuser</td>
+                        <td>Multiple simultaneous users</td>
+                        <td>Seconds</td>
+                        <td>Servers, mainframes</td>
+                    </tr>
+                    <tr>
+                        <td>Multiprocess</td>
+                        <td>Concurrent processes</td>
+                        <td>Varies</td>
+                        <td>General computing</td>
+                    </tr>
+                    <tr>
+                        <td>Multithreaded</td>
+                        <td>Multiple threads per process</td>
+                        <td>Varies</td>
+                        <td>Responsive applications</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="structure">
+                <h2>Operating System Structure</h2>
+
+                <section id="layered">
+                    <h3>Layered Structure</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>The <strong>layered approach</strong> organizes the OS into a hierarchy of layers, where each layer uses functions and services only from lower-level layers. Layer 0 is hardware, layer N is the user interface.</p>
+                    </div>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Layered OS Structure</div>
+                        <svg width="400" height="380" viewBox="0 0 400 380">
+                            <rect x="50" y="20" width="300" height="45" fill="#1a365d"/>
+                            <text x="200" y="47" text-anchor="middle" fill="white" font-weight="bold">Layer N: User Interface (Shell, GUI)</text>
+
+                            <rect x="50" y="70" width="300" height="45" fill="#2c5282"/>
+                            <text x="200" y="97" text-anchor="middle" fill="white">Layer N-1: Application Programs</text>
+
+                            <rect x="50" y="120" width="300" height="45" fill="#3182ce"/>
+                            <text x="200" y="147" text-anchor="middle" fill="white">Layer N-2: I/O Management</text>
+
+                            <rect x="50" y="170" width="300" height="45" fill="#2c5282"/>
+                            <text x="200" y="197" text-anchor="middle" fill="white">Layer N-3: Device Drivers</text>
+
+                            <rect x="50" y="220" width="300" height="45" fill="#3182ce"/>
+                            <text x="200" y="247" text-anchor="middle" fill="white">Layer 2: Memory Management</text>
+
+                            <rect x="50" y="270" width="300" height="45" fill="#1a365d"/>
+                            <text x="200" y="297" text-anchor="middle" fill="white">Layer 1: CPU Scheduling</text>
+
+                            <rect x="50" y="320" width="300" height="45" fill="#2c5282"/>
+                            <text x="200" y="347" text-anchor="middle" fill="white" font-weight="bold">Layer 0: Hardware</text>
+                        </svg>
+                    </div>
+
+                    <h4>Design Principle</h4>
+                    <ul>
+                        <li>Layer M can only call functions in layers 0 to M-1</li>
+                        <li>Each layer provides services to the layer above</li>
+                        <li>Each layer hides implementation details from upper layers</li>
+                        <li>Changes in one layer don't affect other layers (if interface unchanged)</li>
+                    </ul>
+
+                    <h4>Advantages</h4>
+                    <ul>
+                        <li><strong>Modularity:</strong> Each layer can be designed, implemented, and tested independently</li>
+                        <li><strong>Abstraction:</strong> Higher layers don't need to know lower-layer implementation details</li>
+                        <li><strong>Debugging:</strong> Easier to locate errors (debug layer by layer from bottom up)</li>
+                        <li><strong>Maintainability:</strong> Changes in one layer don't affect others</li>
+                    </ul>
+
+                    <h4>Disadvantages</h4>
+                    <ul>
+                        <li><strong>Performance overhead:</strong> Each layer adds overhead; requests pass through multiple layers</li>
+                        <li><strong>Difficult layer definition:</strong> Hard to define what goes in each layer</li>
+                        <li><strong>Circular dependencies:</strong> Some functions naturally need services from multiple layers</li>
+                        <li><strong>Inflexibility:</strong> Strict layering can be too restrictive</li>
+                    </ul>
+
+                    <p><strong>Example:</strong> THE operating system (by Dijkstra, 1968) - first layered OS</p>
+                </section>
+
+                <section id="components">
+                    <h3>System Components</h3>
+                    <p>An operating system consists of several major components that work together:</p>
+
+                    <h4>1. Process Management Component</h4>
+                    <p>Responsible for all aspects of process lifecycle:</p>
+                    <ul>
+                        <li>Process creation (fork) and termination (exit)</li>
+                        <li>Process scheduling (selecting next process to run)</li>
+                        <li>Process synchronization (semaphores, mutexes)</li>
+                        <li>Inter-process communication (pipes, messages, shared memory)</li>
+                        <li>Deadlock handling (prevention, detection, recovery)</li>
+                    </ul>
+
+                    <h4>2. Memory Management Component</h4>
+                    <ul>
+                        <li>Track which parts of memory are in use and by whom</li>
+                        <li>Allocate and deallocate memory as needed</li>
+                        <li>Manage virtual memory (paging, segmentation)</li>
+                        <li>Handle page faults and page replacement</li>
+                        <li>Memory protection between processes</li>
+                    </ul>
+
+                    <h4>3. Storage Management Component</h4>
+                    <ul>
+                        <li><strong>File System:</strong> Organization, storage, retrieval of files</li>
+                        <li><strong>Mass Storage:</strong> Disk scheduling, free space management</li>
+                        <li><strong>Caching:</strong> Buffer cache for frequently accessed blocks</li>
+                    </ul>
+
+                    <h4>4. I/O System Component</h4>
+                    <ul>
+                        <li>I/O scheduling and buffering</li>
+                        <li>Device driver interface</li>
+                        <li>Interrupt handling</li>
+                        <li>DMA management</li>
+                    </ul>
+
+                    <h4>5. Protection and Security Component</h4>
+                    <ul>
+                        <li>User authentication</li>
+                        <li>Access control (permissions)</li>
+                        <li>Auditing and logging</li>
+                        <li>Encryption support</li>
+                    </ul>
+
+                    <h4>6. Networking Component</h4>
+                    <ul>
+                        <li>Protocol stack (TCP/IP)</li>
+                        <li>Socket interface</li>
+                        <li>Network device drivers</li>
+                    </ul>
+
+                    <h4>7. User Interface Component</h4>
+                    <ul>
+                        <li>Command interpreter (shell)</li>
+                        <li>Graphical user interface</li>
+                        <li>Window management</li>
+                    </ul>
+                </section>
+
+                <section id="services">
+                    <h3>Operating System Services</h3>
+                    <p>The OS provides various services to users and programs:</p>
+
+                    <h4>Services for User Convenience</h4>
+                    <table>
+                        <tr>
+                            <th>Service</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Program Execution</strong></td>
+                            <td>Load program into memory and run it</td>
+                            <td>Double-clicking an .exe file</td>
+                        </tr>
+                        <tr>
+                            <td><strong>I/O Operations</strong></td>
+                            <td>Provide access to I/O devices</td>
+                            <td>Reading from keyboard, writing to screen</td>
+                        </tr>
+                        <tr>
+                            <td><strong>File System Manipulation</strong></td>
+                            <td>Create, delete, read, write files</td>
+                            <td>Saving a document</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Communications</strong></td>
+                            <td>Enable data exchange between processes</td>
+                            <td>Network sockets, pipes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Error Detection</strong></td>
+                            <td>Detect and handle errors</td>
+                            <td>"File not found" error message</td>
+                        </tr>
+                    </table>
+
+                    <h4>Services for System Efficiency</h4>
+                    <table>
+                        <tr>
+                            <th>Service</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Resource Allocation</strong></td>
+                            <td>Allocate resources to processes</td>
+                            <td>CPU scheduling, memory allocation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Accounting</strong></td>
+                            <td>Track resource usage</td>
+                            <td>CPU time used, disk space consumed</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Protection</strong></td>
+                            <td>Control access to resources</td>
+                            <td>File permissions (rwx)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>Authenticate users, defend against attacks</td>
+                            <td>Login password, firewall</td>
+                        </tr>
+                    </table>
+                </section>
+
+                <section id="system-calls">
+                    <h3>System Calls</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>system call</strong> is the programmatic way for a user program to request a service from the operating system kernel. It provides the interface between a process and the operating system.</p>
+                    </div>
+
+                    <h4>How System Calls Work</h4>
+                    <ol>
+                        <li>User program calls a library function (e.g., printf())</li>
+                        <li>Library function sets up parameters in registers</li>
+                        <li>Library function executes a special instruction (INT, SYSCALL, SVC)</li>
+                        <li>CPU switches from user mode to kernel mode</li>
+                        <li>OS identifies system call number and executes appropriate handler</li>
+                        <li>Results are returned to user program</li>
+                        <li>CPU switches back to user mode</li>
+                    </ol>
+
+                    <h4>Categories of System Calls</h4>
+                    <table>
+                        <tr>
+                            <th>Category</th>
+                            <th>Examples (Unix)</th>
+                            <th>Purpose</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Process Control</strong></td>
+                            <td>fork(), exec(), exit(), wait()</td>
+                            <td>Create, terminate, control processes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>File Management</strong></td>
+                            <td>open(), close(), read(), write()</td>
+                            <td>Create, delete, manipulate files</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Device Management</strong></td>
+                            <td>ioctl(), read(), write()</td>
+                            <td>Request and control devices</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Information Maintenance</strong></td>
+                            <td>getpid(), time(), gettimeofday()</td>
+                            <td>Get/set system data</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Communications</strong></td>
+                            <td>pipe(), socket(), send(), receive()</td>
+                            <td>Create connections, send messages</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Protection</strong></td>
+                            <td>chmod(), chown(), umask()</td>
+                            <td>Set permissions</td>
+                        </tr>
+                    </table>
+
+                    <h4>User Mode vs Kernel Mode</h4>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>User Mode</th>
+                            <th>Kernel Mode</th>
+                        </tr>
+                        <tr>
+                            <td>Also called</td>
+                            <td>Unprivileged mode</td>
+                            <td>Privileged/Supervisor mode</td>
+                        </tr>
+                        <tr>
+                            <td>Access</td>
+                            <td>Limited memory and instructions</td>
+                            <td>Full access to all resources</td>
+                        </tr>
+                        <tr>
+                            <td>Hardware access</td>
+                            <td>No direct access</td>
+                            <td>Full hardware access</td>
+                        </tr>
+                        <tr>
+                            <td>Crash impact</td>
+                            <td>Only that process crashes</td>
+                            <td>Entire system may crash</td>
+                        </tr>
+                        <tr>
+                            <td>What runs</td>
+                            <td>User applications</td>
+                            <td>OS kernel</td>
+                        </tr>
+                    </table>
+                </section>
+
+                <section id="reentrant">
+                    <h3>Reentrant Kernels</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>reentrant kernel</strong> allows multiple processes to be executing kernel code simultaneously without causing data corruption. The kernel can be safely interrupted and re-entered by another process.</p>
+                    </div>
+
+                    <h4>Why Reentrancy Matters</h4>
+                    <p>In a non-reentrant kernel:</p>
+                    <ul>
+                        <li>If process A is executing in kernel mode (e.g., handling a system call)</li>
+                        <li>And an interrupt occurs that requires kernel code</li>
+                        <li>The interrupt handler cannot safely execute because kernel data structures might be in an inconsistent state</li>
+                        <li>Result: System must block interrupts during kernel execution (poor performance)</li>
+                    </ul>
+
+                    <h4>Characteristics of Reentrant Kernels</h4>
+                    <ul>
+                        <li><strong>No global kernel data dependency:</strong> Uses local variables or protected data structures</li>
+                        <li><strong>Proper synchronization:</strong> Uses locks, semaphores for shared data</li>
+                        <li><strong>Per-process kernel stacks:</strong> Each process has its own kernel stack</li>
+                        <li><strong>Atomic operations:</strong> Critical sections properly protected</li>
+                    </ul>
+
+                    <h4>Implementation Approaches</h4>
+                    <ul>
+                        <li><strong>Pure code:</strong> Kernel functions that don't modify global state</li>
+                        <li><strong>Per-process data:</strong> Each process has own copy of kernel data</li>
+                        <li><strong>Locking:</strong> Protect shared data with spinlocks, mutexes</li>
+                        <li><strong>Disabling preemption:</strong> Prevent context switch in critical sections</li>
+                    </ul>
+
+                    <div class="misconception">
+                        <div class="misconception-title">Common Misconception</div>
+                        <p><strong>Misconception:</strong> All kernels are naturally reentrant.</p>
+                        <p><strong>Reality:</strong> Achieving reentrancy requires careful design. Many older kernels (Linux 2.4) were non-reentrant. Modern kernels (Linux 2.6+, Windows NT family) are designed to be reentrant for better multiprocessor support.</p>
+                    </div>
+                </section>
+
+                <section id="kernel-comparison">
+                    <h3>Monolithic Kernel vs Microkernel</h3>
+
+                    <p>These are two fundamentally different approaches to OS kernel design.</p>
+
+                    <h4>Monolithic Kernel</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>monolithic kernel</strong> is a single large program where all OS services (process management, memory management, file systems, device drivers, networking) run in kernel mode within a single address space.</p>
+                    </div>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Monolithic Kernel Architecture</div>
+                        <svg width="400" height="250" viewBox="0 0 400 250">
+                            <!-- User Space -->
+                            <rect x="50" y="20" width="300" height="60" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                            <text x="200" y="45" text-anchor="middle" fill="#1a365d" font-weight="bold">User Space</text>
+                            <text x="200" y="65" text-anchor="middle" fill="#1a365d" font-size="11">Applications (Browsers, Editors, Games)</text>
+
+                            <!-- Divider -->
+                            <line x1="50" y1="90" x2="350" y2="90" stroke="#1a365d" stroke-width="2" stroke-dasharray="5,3"/>
+                            <text x="380" y="95" fill="#4a5568" font-size="10">System Call Interface</text>
+
+                            <!-- Kernel Space -->
+                            <rect x="50" y="100" width="300" height="130" fill="#1a365d"/>
+                            <text x="200" y="125" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Kernel Space (Single Address Space)</text>
+
+                            <rect x="60" y="140" width="90" height="35" fill="#3182ce"/>
+                            <text x="105" y="162" text-anchor="middle" fill="white" font-size="10">Process Mgmt</text>
+
+                            <rect x="155" y="140" width="90" height="35" fill="#3182ce"/>
+                            <text x="200" y="162" text-anchor="middle" fill="white" font-size="10">Memory Mgmt</text>
+
+                            <rect x="250" y="140" width="90" height="35" fill="#3182ce"/>
+                            <text x="295" y="162" text-anchor="middle" fill="white" font-size="10">File Systems</text>
+
+                            <rect x="60" y="180" width="135" height="35" fill="#2c5282"/>
+                            <text x="127" y="202" text-anchor="middle" fill="white" font-size="10">Device Drivers</text>
+
+                            <rect x="200" y="180" width="140" height="35" fill="#2c5282"/>
+                            <text x="270" y="202" text-anchor="middle" fill="white" font-size="10">Networking Stack</text>
+                        </svg>
+                    </div>
+
+                    <h4>Microkernel</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A <strong>microkernel</strong> keeps only the most essential services in kernel mode (IPC, basic scheduling, memory management), while other services (file systems, device drivers, networking) run as user-space server processes.</p>
+                    </div>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Microkernel Architecture</div>
+                        <svg width="450" height="280" viewBox="0 0 450 280">
+                            <!-- User Space - Applications -->
+                            <rect x="20" y="20" width="70" height="50" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                            <text x="55" y="50" text-anchor="middle" fill="#1a365d" font-size="10">App 1</text>
+
+                            <rect x="100" y="20" width="70" height="50" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                            <text x="135" y="50" text-anchor="middle" fill="#1a365d" font-size="10">App 2</text>
+
+                            <!-- User Space - Servers -->
+                            <rect x="190" y="20" width="70" height="50" fill="#3182ce"/>
+                            <text x="225" y="42" text-anchor="middle" fill="white" font-size="9">File</text>
+                            <text x="225" y="55" text-anchor="middle" fill="white" font-size="9">Server</text>
+
+                            <rect x="270" y="20" width="70" height="50" fill="#3182ce"/>
+                            <text x="305" y="42" text-anchor="middle" fill="white" font-size="9">Network</text>
+                            <text x="305" y="55" text-anchor="middle" fill="white" font-size="9">Server</text>
+
+                            <rect x="350" y="20" width="70" height="50" fill="#3182ce"/>
+                            <text x="385" y="42" text-anchor="middle" fill="white" font-size="9">Device</text>
+                            <text x="385" y="55" text-anchor="middle" fill="white" font-size="9">Driver</text>
+
+                            <!-- Label -->
+                            <text x="225" y="95" text-anchor="middle" fill="#4a5568" font-size="11">User Space (User Mode)</text>
+
+                            <!-- IPC arrows -->
+                            <line x1="55" y1="70" x2="55" y2="130" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line x1="135" y1="70" x2="135" y2="130" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line x1="225" y1="70" x2="225" y2="130" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line x1="305" y1="70" x2="305" y2="130" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                            <line x1="385" y1="70" x2="385" y2="130" stroke="#2c5282" stroke-width="1" stroke-dasharray="3,3"/>
+                            <text x="420" y="110" fill="#2c5282" font-size="9">IPC</text>
+
+                            <!-- Divider line -->
+                            <line x1="20" y1="130" x2="430" y2="130" stroke="#1a365d" stroke-width="2" stroke-dasharray="5,5"/>
+
+                            <!-- Microkernel -->
+                            <rect x="100" y="150" width="250" height="80" fill="#1a365d"/>
+                            <text x="225" y="180" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Microkernel</text>
+                            <text x="225" y="200" text-anchor="middle" fill="white" font-size="10">IPC | Basic Scheduling | Address Spaces | Interrupt Handling</text>
+                            <text x="225" y="215" text-anchor="middle" fill="white" font-size="9">(Minimal trusted code)</text>
+
+                            <text x="225" y="255" text-anchor="middle" fill="#4a5568" font-size="11">Kernel Space (Kernel Mode)</text>
+                        </svg>
+                    </div>
+
+                    <h4>Detailed Comparison Table</h4>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Monolithic Kernel</th>
+                            <th>Microkernel</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Kernel Size</strong></td>
+                            <td>Large (millions of lines of code)</td>
+                            <td>Small (tens of thousands of lines)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Performance</strong></td>
+                            <td>Fast - direct function calls within kernel</td>
+                            <td>Slower - requires IPC for service communication</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reliability</strong></td>
+                            <td>One bug can crash entire system (BSOD)</td>
+                            <td>Services isolated; failure doesn't crash kernel</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>Less secure - large attack surface in kernel</td>
+                            <td>More secure - smaller trusted computing base</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Extensibility</strong></td>
+                            <td>Harder - requires kernel recompilation (or modules)</td>
+                            <td>Easier - add new services in user space</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Debugging</strong></td>
+                            <td>Complex - kernel code is interdependent</td>
+                            <td>Easier - services are separate processes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Code Reuse</strong></td>
+                            <td>Difficult across different OS</td>
+                            <td>Services can be reused</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IPC Overhead</strong></td>
+                            <td>Minimal (direct calls)</td>
+                            <td>Significant (message passing)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Examples</strong></td>
+                            <td>Linux, Unix, MS-DOS, FreeBSD</td>
+                            <td>MINIX 3, QNX, L4, seL4, Mach</td>
+                        </tr>
+                    </table>
+
+                    <h4>Hybrid Kernels</h4>
+                    <div class="info-box tip">
+                        <div class="info-box-title">Modern Reality: Hybrid Approach</div>
+                        <p>Most production operating systems use a <strong>hybrid approach</strong>, combining elements of both:</p>
+                        <ul>
+                            <li><strong>Windows NT kernel:</strong> Microkernel design principles but many services in kernel for performance. Executive layer in kernel mode.</li>
+                            <li><strong>macOS (XNU):</strong> Combines Mach microkernel for IPC/memory with BSD monolithic components for POSIX, file systems, networking.</li>
+                            <li><strong>Linux:</strong> Monolithic design but supports loadable kernel modules (LKMs) for flexibility without recompilation.</li>
+                        </ul>
+                    </div>
+
+                    <h4>When to Choose Each</h4>
+                    <table>
+                        <tr>
+                            <th>Choose Monolithic When</th>
+                            <th>Choose Microkernel When</th>
+                        </tr>
+                        <tr>
+                            <td>Performance is critical</td>
+                            <td>Reliability/security is critical</td>
+                        </tr>
+                        <tr>
+                            <td>Resources are limited (embedded)</td>
+                            <td>System must be formally verified</td>
+                        </tr>
+                        <tr>
+                            <td>Mature, stable requirements</td>
+                            <td>Frequent updates/extensions needed</td>
+                        </tr>
+                        <tr>
+                            <td>Single-purpose system</td>
+                            <td>Safety-critical applications</td>
+                        </tr>
+                    </table>
+                </section>
+            </section>
+
+            <section id="examples">
+                <h2>Worked Examples and Practice Problems</h2>
+
+                <h3>Example 1: OS Classification</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Classify the following scenarios into appropriate OS types:</p>
+                    <ol>
+                        <li>A system that controls the fuel injection in a car engine</li>
+                        <li>A university server where 100 students login simultaneously</li>
+                        <li>Monthly salary calculation for all employees of a company</li>
+                        <li>A web browser with multiple tabs running at once</li>
+                    </ol>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ol>
+                    <li><strong>Hard Real-Time OS:</strong> Fuel injection requires precise timing. Missing a deadline could cause engine damage or failure. Examples: VxWorks, QNX.</li>
+                    <li><strong>Time-sharing + Multiuser OS:</strong> Multiple users sharing CPU time simultaneously, each getting interactive access. Example: Linux, Unix.</li>
+                    <li><strong>Batch OS:</strong> No user interaction needed; similar jobs (salary calculations) processed together. Still used in payroll systems.</li>
+                    <li><strong>Multithreaded + Multiprocess OS:</strong> Browser uses multiple processes/threads for tabs even for a single user. Example: All modern desktop OS.</li>
+                </ol>
+
+                <h3>Example 2: System Calls</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>What system calls are involved when you type "cat file.txt" in a Unix terminal?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ol>
+                    <li><strong>fork():</strong> Shell creates child process</li>
+                    <li><strong>exec():</strong> Child process loads "cat" program</li>
+                    <li><strong>open():</strong> cat opens "file.txt" for reading</li>
+                    <li><strong>read():</strong> cat reads contents from file (may be called multiple times)</li>
+                    <li><strong>write():</strong> cat writes contents to stdout (screen)</li>
+                    <li><strong>close():</strong> cat closes the file</li>
+                    <li><strong>exit():</strong> cat terminates</li>
+                    <li><strong>wait():</strong> Shell waits for child to complete</li>
+                </ol>
+
+                <h3>Example 3: Kernel Comparison</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A company is designing an OS for medical equipment (heart monitors). Should they use monolithic or microkernel architecture? Justify.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <p>They should use a <strong>microkernel architecture</strong>. Justification:</p>
+                <ul>
+                    <li><strong>Reliability is critical:</strong> Heart monitors cannot crash. Microkernel isolates faults - a driver bug won't crash the entire system.</li>
+                    <li><strong>Formal verification:</strong> Smaller kernel can be mathematically proven correct (e.g., seL4). Impossible for large monolithic kernels.</li>
+                    <li><strong>Real-time requirements:</strong> Microkernels like QNX are designed for hard real-time with deterministic behavior.</li>
+                    <li><strong>Security:</strong> Medical devices need protection from attacks. Smaller trusted base is more secure.</li>
+                    <li><strong>Updatability:</strong> Can update individual services without restarting entire system.</li>
+                </ul>
+                <p>The performance overhead of IPC is acceptable given the critical nature of the application.</p>
+            </section>
+
+            <section id="summary" class="exam-section">
+                <h2>Unit I Summary</h2>
+
+                <h3>Key Definitions (Must Remember)</h3>
+                <ul>
+                    <li><strong>Operating System:</strong> System software that acts as intermediary between users and hardware, managing resources and providing services</li>
+                    <li><strong>Kernel:</strong> Core component of OS with complete control over system</li>
+                    <li><strong>System Call:</strong> Programmatic interface for user programs to request kernel services</li>
+                    <li><strong>Time-sharing:</strong> Multiple users/processes share CPU through time slices</li>
+                    <li><strong>Real-time System:</strong> System with strict timing constraints (hard vs soft)</li>
+                    <li><strong>Reentrant Kernel:</strong> Kernel that can be safely interrupted and re-entered</li>
+                    <li><strong>Monolithic Kernel:</strong> Single large program with all services in kernel mode</li>
+                    <li><strong>Microkernel:</strong> Minimal kernel with services in user space</li>
+                </ul>
+
+                <h3>Important Comparisons</h3>
+                <ul>
+                    <li>Batch vs Interactive vs Time-sharing OS</li>
+                    <li>Hard Real-time vs Soft Real-time</li>
+                    <li>Preemptive vs Cooperative Multitasking</li>
+                    <li>Process vs Thread</li>
+                    <li>User Mode vs Kernel Mode</li>
+                    <li>Monolithic Kernel vs Microkernel</li>
+                    <li>SMP vs AMP (Multiprocessor types)</li>
+                </ul>
+
+                <h3>Frequently Asked Exam Questions</h3>
+                <div class="exam-question">
+                    <strong>Q1:</strong> Define Operating System. Explain its main functions in detail. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q2:</strong> Compare and contrast Monolithic Kernel and Microkernel architectures with diagrams. Give examples of each. [10-12 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q3:</strong> Explain the different types/classification of operating systems with examples. [10-12 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q4:</strong> Differentiate between Hard Real-Time and Soft Real-Time systems with examples. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q5:</strong> Explain the layered structure of an operating system with a diagram. What are its advantages and disadvantages? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q6:</strong> What are system calls? Explain different categories of system calls with examples. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q7:</strong> Differentiate between process and thread. What are the advantages of multithreading? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q8:</strong> Explain the concepts of user mode and kernel mode. Why is this distinction necessary? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q9:</strong> What is a reentrant kernel? Why is it important for multiprocessor systems? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q10:</strong> Explain time-sharing operating system with a diagram. How does it differ from batch processing? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q11:</strong> Describe the evolution of operating systems from first generation to present. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q12:</strong> What are the goals and objectives of an operating system? How do they sometimes conflict? [5-6 marks]
+                </div>
+
+                <h3>Common Student Mistakes</h3>
+                <ul>
+                    <li>Confusing multiprocessor (multiple CPUs) with multiprocessing (multiple processes)</li>
+                    <li>Thinking time-sharing and multitasking are completely different concepts (they overlap)</li>
+                    <li>Believing microkernel is always better because it's "more modern"</li>
+                    <li>Forgetting that threads share memory space while processes don't</li>
+                    <li>Not understanding that modern OS are often hybrids, not pure monolithic or microkernel</li>
+                    <li>Confusing the OS with the GUI (desktop environment)</li>
+                    <li>Not knowing examples of each OS type</li>
+                    <li>Forgetting to draw diagrams when asked (marks deducted)</li>
+                    <li>Using vague definitions without technical accuracy</li>
+                </ul>
+
+                <div class="summary-box">
+                    <h3>If You Remember Only 5 Things...</h3>
+                    <ol>
+                        <li><strong>OS = Resource Manager + Extended Machine</strong> - Manages hardware and provides convenient interface for users and programs</li>
+                        <li><strong>Time-sharing = Shared CPU time</strong> - Multiple users/processes take turns using CPU in small time slices (quanta)</li>
+                        <li><strong>Real-time = Timing guarantees</strong> - Hard (must meet, or catastrophe) vs Soft (should meet, degradation acceptable)</li>
+                        <li><strong>Monolithic = All-in-one kernel</strong> - Fast but one bug can crash everything; examples: Linux, Unix</li>
+                        <li><strong>Microkernel = Minimal kernel</strong> - Slower (IPC overhead) but more reliable and secure; examples: QNX, MINIX, seL4</li>
+                    </ol>
+                </div>
+
+                <h3>Important Diagrams to Practice</h3>
+                <ul>
+                    <li>OS as intermediary (Users -> Applications -> OS -> Hardware)</li>
+                    <li>Layered OS structure (Layer 0 to Layer N)</li>
+                    <li>Monolithic kernel architecture</li>
+                    <li>Microkernel architecture</li>
+                    <li>Time-sharing system with multiple users</li>
+                    <li>Process vs Thread resource sharing</li>
+                </ul>
+            </section>
+
+            <div class="unit-nav">
+                <a href="index.html">Back to Home</a>
+                <a href="unit2.html">Next: Unit II - Concurrent Processes</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

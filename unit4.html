@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit IV: Memory Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="unit1.html">Unit I</a></li>
+                    <li><a href="unit2.html">Unit II</a></li>
+                    <li><a href="unit3.html">Unit III</a></li>
+                    <li><a href="unit4.html" class="active">Unit IV</a></li>
+                    <li><a href="unit5.html">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Unit IV Contents</div>
+                <ul>
+                    <li><a href="#bare-machine">Basic Bare Machine</a></li>
+                    <li><a href="#resident-monitor">Resident Monitor</a></li>
+                    <li><a href="#multiprogramming">Multiprogramming</a></li>
+                    <li><a href="#protection">Memory Protection</a></li>
+                    <li><a href="#paging">Paging</a></li>
+                    <li><a href="#page-tables">Page Table Structures</a></li>
+                    <li><a href="#segmentation">Segmentation</a></li>
+                    <li><a href="#paged-segmentation">Paged Segmentation</a></li>
+                    <li><a href="#virtual-memory">Virtual Memory</a></li>
+                    <li><a href="#demand-paging">Demand Paging</a></li>
+                    <li><a href="#cow">Copy-on-Write</a></li>
+                    <li><a href="#page-replacement">Page Replacement</a></li>
+                    <li class="sub-item"><a href="#fifo">FIFO</a></li>
+                    <li class="sub-item"><a href="#lru">LRU</a></li>
+                    <li class="sub-item"><a href="#optimal">Optimal</a></li>
+                    <li class="sub-item"><a href="#lru-approx">LRU Approximations</a></li>
+                    <li><a href="#replacement-examples">Replacement Examples</a></li>
+                    <li><a href="#frame-allocation">Frame Allocation</a></li>
+                    <li><a href="#thrashing">Thrashing</a></li>
+                    <li><a href="#working-set">Working Set Model</a></li>
+                    <li><a href="#cache">Cache Memory</a></li>
+                    <li><a href="#locality">Locality of Reference</a></li>
+                    <li><a href="#summary">Unit Summary</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Unit IV: Memory Management</h1>
+
+            <section id="bare-machine">
+                <h2>Basic Bare Machine</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>bare machine</strong> refers to a computer without any operating system. Programs have direct, unrestricted access to all hardware resources including the entire physical memory.</p>
+                </div>
+
+                <h3>Characteristics</h3>
+                <ul>
+                    <li>No memory protection - programs can access any memory location</li>
+                    <li>Only one program can run at a time</li>
+                    <li>Program must manage all hardware directly</li>
+                    <li>No abstraction layer between program and hardware</li>
+                </ul>
+
+                <h3>Memory Layout</h3>
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Bare Machine Memory</div>
+                    <div class="memory-layout" style="max-width: 250px;">
+                        <div class="memory-block memory-user" style="height: 150px;">User Program (entire memory available)</div>
+                    </div>
+                </div>
+
+                <p><strong>Limitation:</strong> No multitasking, no protection, poor resource utilization.</p>
+            </section>
+
+            <section id="resident-monitor">
+                <h2>Resident Monitor</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>resident monitor</strong> is a small program that remains in memory at all times and controls the execution of user programs. It is the precursor to modern operating systems.</p>
+                </div>
+
+                <h3>Functions</h3>
+                <ul>
+                    <li>Loads user programs into memory</li>
+                    <li>Transfers control to user programs</li>
+                    <li>Regains control when program terminates or errors</li>
+                    <li>Handles I/O operations</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Memory with Resident Monitor</div>
+                    <div class="memory-layout" style="max-width: 250px;">
+                        <div class="memory-block memory-os">Resident Monitor (fixed)</div>
+                        <div class="memory-block memory-user" style="height: 120px;">User Program Area</div>
+                    </div>
+                </div>
+
+                <p><strong>Improvement:</strong> Provides basic control but still only one program at a time.</p>
+            </section>
+
+            <section id="multiprogramming">
+                <h2>Multiprogramming with Partitions</h2>
+
+                <p>To improve CPU utilization, multiple programs are kept in memory simultaneously. Memory is divided into partitions.</p>
+
+                <h3>Fixed Partitions (Static Partitioning)</h3>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>Memory is divided into fixed-size partitions at system initialization. Each partition can hold exactly one process.</p>
+                </div>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Fixed Partitions</div>
+                    <div class="memory-layout" style="max-width: 280px;">
+                        <div class="memory-block memory-os">OS (100 KB)</div>
+                        <div class="memory-block" style="background-color: #3182ce; color: white;">Partition 1 (200 KB) - Process A</div>
+                        <div class="memory-block" style="background-color: #2c5282; color: white;">Partition 2 (350 KB) - Process B</div>
+                        <div class="memory-block memory-free">Partition 3 (250 KB) - Empty</div>
+                        <div class="memory-block" style="background-color: #3182ce; color: white;">Partition 4 (300 KB) - Process C</div>
+                    </div>
+                </div>
+
+                <h4>Characteristics</h4>
+                <ul>
+                    <li>Simple to implement</li>
+                    <li>Degree of multiprogramming = number of partitions</li>
+                    <li><strong>Internal Fragmentation:</strong> Wasted space within partitions when process is smaller than partition</li>
+                </ul>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Internal Fragmentation</div>
+                    <p>When an allocated memory block is larger than the memory requested, the unused portion within the block is wasted. Example: 50 KB process in 200 KB partition wastes 150 KB.</p>
+                </div>
+
+                <h3>Variable Partitions (Dynamic Partitioning)</h3>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>Partitions are created dynamically to fit the exact size of each process. No internal fragmentation, but external fragmentation occurs.</p>
+                </div>
+
+                <h4>Memory Allocation Strategies</h4>
+                <table>
+                    <tr>
+                        <th>Strategy</th>
+                        <th>Description</th>
+                        <th>Pros/Cons</th>
+                    </tr>
+                    <tr>
+                        <td><strong>First Fit</strong></td>
+                        <td>Allocate first hole that is big enough</td>
+                        <td>Fast; may fragment memory at front</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best Fit</strong></td>
+                        <td>Allocate smallest hole that is big enough</td>
+                        <td>Minimizes waste; slow; creates tiny unusable holes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Worst Fit</strong></td>
+                        <td>Allocate largest hole</td>
+                        <td>Leaves larger leftover; performs poorly in practice</td>
+                    </tr>
+                </table>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">External Fragmentation</div>
+                    <p>Total free memory is sufficient for a request, but the free memory is not contiguous. Solution: <strong>Compaction</strong> - shuffle processes to create one large free block.</p>
+                </div>
+            </section>
+
+            <section id="protection">
+                <h2>Memory Protection Schemes</h2>
+
+                <p>Memory protection ensures that a process can only access its own memory space.</p>
+
+                <h3>Base and Limit Registers</h3>
+                <ul>
+                    <li><strong>Base register:</strong> Contains starting physical address of process</li>
+                    <li><strong>Limit register:</strong> Contains size of the process's memory region</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Base and Limit Address Protection</div>
+                    <svg width="450" height="180" viewBox="0 0 450 180">
+                        <!-- CPU -->
+                        <rect x="20" y="60" width="80" height="50" fill="#1a365d"/>
+                        <text x="60" y="90" text-anchor="middle" fill="white" font-weight="bold">CPU</text>
+
+                        <!-- Logical Address -->
+                        <rect x="120" y="65" width="80" height="40" fill="#3182ce"/>
+                        <text x="160" y="90" text-anchor="middle" fill="white" font-size="12">Address</text>
+
+                        <!-- Comparison -->
+                        <circle cx="250" cy="85" r="25" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="250" y="90" text-anchor="middle" fill="#1a365d" font-weight="bold">&lt;</text>
+
+                        <!-- Limit Register -->
+                        <rect x="220" y="20" width="60" height="30" fill="#2c5282"/>
+                        <text x="250" y="40" text-anchor="middle" fill="white" font-size="10">Limit</text>
+
+                        <!-- Addition -->
+                        <circle cx="330" cy="85" r="20" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="330" y="92" text-anchor="middle" fill="#1a365d" font-weight="bold">+</text>
+
+                        <!-- Base Register -->
+                        <rect x="300" y="130" width="60" height="30" fill="#2c5282"/>
+                        <text x="330" y="150" text-anchor="middle" fill="white" font-size="10">Base</text>
+
+                        <!-- Memory -->
+                        <rect x="380" y="50" width="60" height="70" fill="#1a365d"/>
+                        <text x="410" y="90" text-anchor="middle" fill="white" font-size="11">Memory</text>
+
+                        <!-- Arrows -->
+                        <line x1="100" y1="85" x2="115" y2="85" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="200" y1="85" x2="220" y2="85" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="275" y1="85" x2="305" y2="85" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="350" y1="85" x2="375" y2="85" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="330" y1="130" x2="330" y2="110" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Yes/No -->
+                        <text x="290" y="78" fill="#276749" font-size="10">yes</text>
+                        <text x="250" y="130" fill="#c05621" font-size="10">no: trap</text>
+                    </svg>
+                </div>
+
+                <h3>Address Translation</h3>
+                <div class="formula">
+                    Physical Address = Base + Logical Address (if Logical Address &lt; Limit)
+                </div>
+            </section>
+
+            <section id="paging">
+                <h2>Paging</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Paging</strong> is a memory management scheme that eliminates external fragmentation by dividing physical memory into fixed-size blocks called <strong>frames</strong> and logical memory into same-size blocks called <strong>pages</strong>.</p>
+                </div>
+
+                <h3>Key Concepts</h3>
+                <table>
+                    <tr>
+                        <th>Term</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Page</strong></td>
+                        <td>Fixed-size block of logical memory</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Frame</strong></td>
+                        <td>Fixed-size block of physical memory (same size as page)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Page Table</strong></td>
+                        <td>Maps logical pages to physical frames for each process</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Page Number (p)</strong></td>
+                        <td>Index into page table</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Page Offset (d)</strong></td>
+                        <td>Offset within the page/frame</td>
+                    </tr>
+                </table>
+
+                <h3>Address Translation</h3>
+                <p>Logical address is divided into:</p>
+                <div class="formula">
+                    Logical Address = Page Number (p) | Page Offset (d)
+                </div>
+
+                <p>For address space of 2^m and page size of 2^n:</p>
+                <ul>
+                    <li>Page offset = n bits</li>
+                    <li>Page number = m - n bits</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Paging Address Translation</div>
+                    <svg width="500" height="220" viewBox="0 0 500 220">
+                        <!-- CPU -->
+                        <rect x="20" y="80" width="60" height="40" fill="#1a365d"/>
+                        <text x="50" y="105" text-anchor="middle" fill="white" font-size="12">CPU</text>
+
+                        <!-- Logical Address -->
+                        <rect x="100" y="80" width="50" height="40" fill="#3182ce"/>
+                        <text x="125" y="105" text-anchor="middle" fill="white" font-size="12">p</text>
+                        <rect x="150" y="80" width="50" height="40" fill="#2c5282"/>
+                        <text x="175" y="105" text-anchor="middle" fill="white" font-size="12">d</text>
+
+                        <!-- Page Table -->
+                        <rect x="240" y="30" width="80" height="150" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="280" y="20" text-anchor="middle" fill="#1a365d" font-size="12">Page Table</text>
+                        <line x1="240" y1="60" x2="320" y2="60" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="240" y1="90" x2="320" y2="90" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="240" y1="120" x2="320" y2="120" stroke="#1a365d" stroke-width="1"/>
+                        <line x1="240" y1="150" x2="320" y2="150" stroke="#1a365d" stroke-width="1"/>
+                        <text x="280" y="50" text-anchor="middle" fill="#1a365d" font-size="11">0: frame 5</text>
+                        <text x="280" y="80" text-anchor="middle" fill="#1a365d" font-size="11">1: frame 2</text>
+                        <text x="280" y="110" text-anchor="middle" fill="#1a365d" font-size="11">2: frame 8</text>
+                        <text x="280" y="140" text-anchor="middle" fill="#1a365d" font-size="11">3: frame 1</text>
+
+                        <!-- Physical Address -->
+                        <rect x="360" y="80" width="50" height="40" fill="#3182ce"/>
+                        <text x="385" y="105" text-anchor="middle" fill="white" font-size="12">f</text>
+                        <rect x="410" y="80" width="50" height="40" fill="#2c5282"/>
+                        <text x="435" y="105" text-anchor="middle" fill="white" font-size="12">d</text>
+
+                        <!-- Arrows -->
+                        <line x1="80" y1="100" x2="95" y2="100" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="150" y1="100" x2="150" y2="75" stroke="#1a365d" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="150" y1="75" x2="235" y2="75" stroke="#1a365d" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="320" y1="100" x2="355" y2="100" stroke="#1a365d" stroke-width="2"/>
+                        <path d="M200 100 L200 190 L435 190 L435 125" stroke="#1a365d" stroke-width="1" stroke-dasharray="3,3" fill="none"/>
+
+                        <!-- Labels -->
+                        <text x="150" y="140" text-anchor="middle" fill="#4a5568" font-size="10">Logical</text>
+                        <text x="150" y="152" text-anchor="middle" fill="#4a5568" font-size="10">Address</text>
+                        <text x="410" y="140" text-anchor="middle" fill="#4a5568" font-size="10">Physical</text>
+                        <text x="410" y="152" text-anchor="middle" fill="#4a5568" font-size="10">Address</text>
+                    </svg>
+                </div>
+
+                <h3>Solved Example</h3>
+                <p><strong>Problem:</strong> Page size = 4 KB, Logical address = 13 bits. Find page number and offset for logical address 8196.</p>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Page size = 4 KB = 4096 = 2^12 bytes, so offset = 12 bits</li>
+                    <li>Page number bits = 13 - 12 = 1 bit (only 2 pages)</li>
+                    <li>Logical address 8196:
+                        <ul>
+                            <li>Page number = 8196 / 4096 = 2 (but only 1 bit, so error or page 0 and 1 only)</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <p>Let's use a different example: Logical address = 5000, Page size = 1 KB</p>
+                <ul>
+                    <li>Page size = 1024 bytes</li>
+                    <li>Page number = 5000 / 1024 = 4 (integer division)</li>
+                    <li>Offset = 5000 mod 1024 = 5000 - (4 * 1024) = 5000 - 4096 = 904</li>
+                    <li>If page 4 maps to frame 7: Physical address = 7 * 1024 + 904 = 8072</li>
+                </ul>
+
+                <h3>Advantages of Paging</h3>
+                <ul>
+                    <li>No external fragmentation</li>
+                    <li>Easy to allocate (any free frame can be used)</li>
+                    <li>Easy sharing of memory between processes</li>
+                </ul>
+
+                <h3>Disadvantages</h3>
+                <ul>
+                    <li>Internal fragmentation (last page may not be fully used)</li>
+                    <li>Page table overhead (memory for page tables)</li>
+                    <li>Two memory accesses per data access (page table + data)</li>
+                </ul>
+
+                <h3>Translation Lookaside Buffer (TLB)</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>TLB</strong> is a high-speed cache that stores recent page-to-frame translations to avoid page table lookups.</p>
+                </div>
+
+                <div class="formula">
+                    Effective Access Time = (TLB hit ratio * 1 memory access) + ((1 - hit ratio) * 2 memory accesses)
+                </div>
+
+                <h4>TLB Example</h4>
+                <p><strong>Problem:</strong> TLB hit ratio = 98%, Memory access time = 100 ns, TLB access time = 10 ns. Calculate EAT.</p>
+                <ul>
+                    <li>TLB hit: 10 + 100 = 110 ns (TLB lookup + memory access)</li>
+                    <li>TLB miss: 10 + 100 + 100 = 210 ns (TLB lookup + page table + memory access)</li>
+                    <li>EAT = 0.98 * 110 + 0.02 * 210 = 107.8 + 4.2 = <strong>112 ns</strong></li>
+                </ul>
+
+                <h3>More Paging Examples</h3>
+
+                <h4>Example 1: Address Translation</h4>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Logical address space = 16 bits, Page size = 4 KB. A process references logical address 13,500. The page table shows page 3 maps to frame 6. Calculate the physical address.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Page size = 4 KB = 4096 = 2^12 bytes, so offset = 12 bits</li>
+                    <li>Page number bits = 16 - 12 = 4 bits (16 pages possible)</li>
+                    <li>Logical address 13,500:</li>
+                    <li>Page number = 13500 / 4096 = 3</li>
+                    <li>Offset = 13500 mod 4096 = 13500 - (3 * 4096) = 13500 - 12288 = 1212</li>
+                    <li>Page 3 → Frame 6</li>
+                    <li>Physical address = 6 * 4096 + 1212 = 24576 + 1212 = <strong>25,788</strong></li>
+                </ul>
+
+                <h4>Example 2: Page Table Size</h4>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Virtual address = 32 bits, Page size = 4 KB, Page table entry = 4 bytes. Calculate the size of the page table.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Page size = 4 KB = 2^12 bytes, so offset = 12 bits</li>
+                    <li>Page number bits = 32 - 12 = 20 bits</li>
+                    <li>Number of pages = 2^20 = 1,048,576 pages</li>
+                    <li>Page table size = Number of entries * Entry size</li>
+                    <li>Page table size = 2^20 * 4 bytes = 4 MB</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Large Page Tables Problem</div>
+                    <p>A 4 MB page table per process is impractical! This is why hierarchical page tables, inverted page tables, and hashed page tables are used.</p>
+                </div>
+
+                <h4>Example 3: Binary Address Breakdown</h4>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Given a 16-bit logical address system with 1 KB pages, break down the address 6200 into page number and offset in binary.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Page size = 1 KB = 1024 = 2^10, so offset = 10 bits</li>
+                    <li>Page number bits = 16 - 10 = 6 bits</li>
+                    <li>6200 in binary = 0001100000111000</li>
+                    <li>Page number (first 6 bits) = 000110 = 6</li>
+                    <li>Offset (last 10 bits) = 0000111000 = 56</li>
+                    <li>Verification: 6 * 1024 + 56 = 6144 + 56 = 6200 ✓</li>
+                </ul>
+            </section>
+
+            <section id="page-tables">
+                <h2>Page Table Structures</h2>
+
+                <p>For large address spaces, a single-level page table becomes too large. Several solutions exist:</p>
+
+                <h3>Hierarchical (Multi-Level) Page Tables</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The page table itself is paged. A two-level scheme divides the page number into an outer page number and an inner page number.</p>
+                </div>
+
+                <h4>Two-Level Paging Example</h4>
+                <p>For a 32-bit address with 4 KB pages:</p>
+                <ul>
+                    <li>Offset = 12 bits</li>
+                    <li>Page number = 20 bits, split as: Outer (10 bits) + Inner (10 bits)</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Two-Level Page Table</div>
+                    <svg width="500" height="200" viewBox="0 0 500 200">
+                        <!-- Logical Address -->
+                        <rect x="20" y="20" width="80" height="40" fill="#1a365d"/>
+                        <text x="60" y="45" text-anchor="middle" fill="white" font-size="11">Outer (p1)</text>
+                        <rect x="100" y="20" width="80" height="40" fill="#2c5282"/>
+                        <text x="140" y="45" text-anchor="middle" fill="white" font-size="11">Inner (p2)</text>
+                        <rect x="180" y="20" width="80" height="40" fill="#3182ce"/>
+                        <text x="220" y="45" text-anchor="middle" fill="white" font-size="11">Offset (d)</text>
+
+                        <!-- Outer Page Table -->
+                        <rect x="20" y="100" width="80" height="80" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="60" y="95" text-anchor="middle" fill="#1a365d" font-size="10">Outer Page Table</text>
+                        <line x1="20" y1="130" x2="100" y2="130" stroke="#1a365d"/>
+                        <line x1="20" y1="150" x2="100" y2="150" stroke="#1a365d"/>
+
+                        <!-- Inner Page Table -->
+                        <rect x="180" y="100" width="80" height="80" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="220" y="95" text-anchor="middle" fill="#1a365d" font-size="10">Inner Page Table</text>
+                        <line x1="180" y1="130" x2="260" y2="130" stroke="#1a365d"/>
+                        <line x1="180" y1="150" x2="260" y2="150" stroke="#1a365d"/>
+
+                        <!-- Physical Memory -->
+                        <rect x="360" y="80" width="80" height="100" fill="#1a365d"/>
+                        <text x="400" y="135" text-anchor="middle" fill="white" font-size="11">Physical</text>
+                        <text x="400" y="150" text-anchor="middle" fill="white" font-size="11">Memory</text>
+
+                        <!-- Arrows -->
+                        <line x1="60" y1="60" x2="60" y2="95" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="100" y1="140" x2="175" y2="140" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="175,140 165,135 165,145" fill="#1a365d"/>
+                        <line x1="260" y1="140" x2="355" y2="140" stroke="#1a365d" stroke-width="2"/>
+                        <polygon points="355,140 345,135 345,145" fill="#1a365d"/>
+
+                        <!-- Labels -->
+                        <text x="300" y="135" text-anchor="middle" fill="#4a5568" font-size="9">frame #</text>
+                    </svg>
+                </div>
+
+                <h3>Inverted Page Table</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>Instead of one entry per page, there is one entry per frame. The table contains the process ID and page number stored in each frame.</p>
+                </div>
+
+                <h4>Advantages</h4>
+                <ul>
+                    <li>Table size depends on physical memory, not virtual address space</li>
+                    <li>Only one table for entire system</li>
+                </ul>
+
+                <h4>Disadvantages</h4>
+                <ul>
+                    <li>Slower lookup (must search entire table)</li>
+                    <li>Sharing pages is more difficult</li>
+                </ul>
+
+                <h3>Hashed Page Table</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The virtual page number is hashed to an index in the page table. Each entry contains a chain of elements that hash to the same location.</p>
+                </div>
+
+                <p>Used commonly for address spaces larger than 32 bits.</p>
+
+                <h3>Page Table Entry Contents</h3>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Frame Number</strong></td>
+                        <td>Physical frame where page is stored</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Valid/Invalid Bit</strong></td>
+                        <td>1 if page is in memory, 0 otherwise</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Protection Bits</strong></td>
+                        <td>Read, write, execute permissions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reference Bit</strong></td>
+                        <td>Set when page is accessed (for LRU approximation)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Modified (Dirty) Bit</strong></td>
+                        <td>Set when page is written to</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="segmentation">
+                <h2>Segmentation</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Segmentation</strong> is a memory management scheme that divides the logical address space into variable-sized segments based on the program's logical divisions (code, data, stack, etc.).</p>
+                </div>
+
+                <h3>Logical Address</h3>
+                <div class="formula">
+                    Logical Address = &lt;Segment Number, Offset&gt;
+                </div>
+
+                <h3>Segment Table</h3>
+                <p>Each entry contains:</p>
+                <ul>
+                    <li><strong>Base:</strong> Starting physical address of segment</li>
+                    <li><strong>Limit:</strong> Length of segment</li>
+                </ul>
+
+                <h3>Address Translation</h3>
+                <ol>
+                    <li>Extract segment number and offset from logical address</li>
+                    <li>Check if offset &lt; limit (if not, segmentation fault)</li>
+                    <li>Physical address = base + offset</li>
+                </ol>
+
+                <h3>Paging vs Segmentation</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Paging</th>
+                        <th>Segmentation</th>
+                    </tr>
+                    <tr>
+                        <td>Size</td>
+                        <td>Fixed-size pages</td>
+                        <td>Variable-size segments</td>
+                    </tr>
+                    <tr>
+                        <td>Visibility</td>
+                        <td>Invisible to programmer</td>
+                        <td>Visible (code, data, stack)</td>
+                    </tr>
+                    <tr>
+                        <td>External fragmentation</td>
+                        <td>No</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>Internal fragmentation</td>
+                        <td>Yes</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>Sharing</td>
+                        <td>At page boundaries</td>
+                        <td>Logical units (easier)</td>
+                    </tr>
+                </table>
+
+                <h3>Segmentation Example</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A process has 4 segments with the following segment table. Calculate the physical address for logical addresses: (1, 100) and (3, 500).</p>
+                    <table>
+                        <tr><th>Segment</th><th>Base</th><th>Limit</th></tr>
+                        <tr><td>0</td><td>1400</td><td>1000</td></tr>
+                        <tr><td>1</td><td>6300</td><td>400</td></tr>
+                        <tr><td>2</td><td>4300</td><td>400</td></tr>
+                        <tr><td>3</td><td>3200</td><td>1100</td></tr>
+                    </table>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <p><strong>For (1, 100):</strong></p>
+                <ul>
+                    <li>Segment 1: Base = 6300, Limit = 400</li>
+                    <li>Check: Offset 100 < Limit 400? Yes</li>
+                    <li>Physical Address = Base + Offset = 6300 + 100 = <strong>6400</strong></li>
+                </ul>
+
+                <p><strong>For (3, 500):</strong></p>
+                <ul>
+                    <li>Segment 3: Base = 3200, Limit = 1100</li>
+                    <li>Check: Offset 500 < Limit 1100? Yes</li>
+                    <li>Physical Address = Base + Offset = 3200 + 500 = <strong>3700</strong></li>
+                </ul>
+
+                <p><strong>What about (1, 500)?</strong></p>
+                <ul>
+                    <li>Segment 1: Base = 6300, Limit = 400</li>
+                    <li>Check: Offset 500 < Limit 400? No! <strong>Segmentation Fault!</strong></li>
+                </ul>
+            </section>
+
+            <section id="paged-segmentation">
+                <h2>Paged Segmentation</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Paged segmentation</strong> combines both schemes: the address space is divided into segments, and each segment is further divided into pages.</p>
+                </div>
+
+                <h3>Address Structure</h3>
+                <div class="formula">
+                    Logical Address = &lt;Segment Number, Page Number, Offset&gt;
+                </div>
+
+                <h3>Translation Steps</h3>
+                <ol>
+                    <li>Use segment number to find segment table entry</li>
+                    <li>Segment table entry points to page table for that segment</li>
+                    <li>Use page number to find frame number in page table</li>
+                    <li>Physical address = frame base + offset</li>
+                </ol>
+
+                <h3>Benefits</h3>
+                <ul>
+                    <li>Logical view of segmentation (meaningful divisions)</li>
+                    <li>Physical benefits of paging (no external fragmentation)</li>
+                    <li>Used in Intel x86 architecture</li>
+                </ul>
+            </section>
+
+            <section id="virtual-memory">
+                <h2>Virtual Memory Concepts</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Virtual memory</strong> is a technique that allows execution of processes not completely in memory. It separates logical memory from physical memory, enabling programs larger than physical memory to run.</p>
+                </div>
+
+                <h3>Why Virtual Memory Exists</h3>
+                <ul>
+                    <li>Run programs larger than physical memory</li>
+                    <li>Multiple programs can fit simultaneously</li>
+                    <li>Improved multiprogramming degree</li>
+                    <li>Less I/O for loading programs</li>
+                    <li>Protection and isolation between processes</li>
+                </ul>
+
+                <h3>Implementation</h3>
+                <p>Virtual memory is typically implemented using <strong>demand paging</strong> or demand segmentation. Pages are kept on disk and loaded into memory only when needed.</p>
+            </section>
+
+            <section id="demand-paging">
+                <h2>Demand Paging</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Demand paging</strong> is a technique where pages are loaded into memory only when they are accessed (demanded) by the process, not in advance.</p>
+                </div>
+
+                <h3>Valid-Invalid Bit</h3>
+                <p>Each page table entry has a valid-invalid bit:</p>
+                <ul>
+                    <li><strong>Valid (1):</strong> Page is in memory</li>
+                    <li><strong>Invalid (0):</strong> Page is not in memory (or invalid address)</li>
+                </ul>
+
+                <h3>Page Fault Handling</h3>
+                <ol>
+                    <li>Process accesses page marked invalid - generates <strong>page fault</strong> trap</li>
+                    <li>OS checks if reference is valid or invalid</li>
+                    <li>If invalid reference, terminate process</li>
+                    <li>If valid but not in memory:
+                        <ul>
+                            <li>Find a free frame</li>
+                            <li>Schedule disk read to bring page into frame</li>
+                            <li>Update page table (set valid bit)</li>
+                            <li>Restart instruction that caused page fault</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>Performance of Demand Paging</h3>
+                <p>Let p = page fault rate (0 <= p <= 1)</p>
+
+                <div class="formula">
+                    Effective Access Time (EAT) = (1 - p) * memory access time + p * page fault service time
+                </div>
+
+                <h4>Example</h4>
+                <p>Memory access = 200 ns, Page fault service = 8 ms = 8,000,000 ns, Page fault rate = 1/1000</p>
+
+                <div class="formula">
+                    EAT = (1 - 0.001) * 200 + 0.001 * 8,000,000 = 199.8 + 8000 = 8199.8 ns
+                </div>
+
+                <p>Page faults significantly degrade performance! Even a 0.1% page fault rate causes ~40x slowdown.</p>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Common Numerical Mistake</div>
+                    <p>Students often forget to convert units. Page fault time is usually in milliseconds, memory access in nanoseconds. Always convert to same units!</p>
+                </div>
+
+                <h3>Page Fault Handling Steps</h3>
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Page Fault Handling Steps</div>
+                    <svg width="500" height="280" viewBox="0 0 500 280">
+                        <!-- Step boxes -->
+                        <rect x="20" y="20" width="200" height="35" fill="#1a365d"/>
+                        <text x="120" y="42" text-anchor="middle" fill="white" font-size="11">1. Trap to OS</text>
+
+                        <rect x="20" y="65" width="200" height="35" fill="#2c5282"/>
+                        <text x="120" y="87" text-anchor="middle" fill="white" font-size="11">2. Save process state</text>
+
+                        <rect x="20" y="110" width="200" height="35" fill="#3182ce"/>
+                        <text x="120" y="132" text-anchor="middle" fill="white" font-size="11">3. Find free frame</text>
+
+                        <rect x="20" y="155" width="200" height="35" fill="#2c5282"/>
+                        <text x="120" y="177" text-anchor="middle" fill="white" font-size="11">4. Schedule disk I/O</text>
+
+                        <rect x="20" y="200" width="200" height="35" fill="#1a365d"/>
+                        <text x="120" y="222" text-anchor="middle" fill="white" font-size="11">5. Update page table</text>
+
+                        <rect x="20" y="245" width="200" height="35" fill="#3182ce"/>
+                        <text x="120" y="267" text-anchor="middle" fill="white" font-size="11">6. Restart instruction</text>
+
+                        <!-- Arrows -->
+                        <line x1="220" y1="37" x2="230" y2="37" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="230" y1="37" x2="230" y2="82" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="230" y1="82" x2="220" y2="82" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Decision box -->
+                        <rect x="280" y="100" width="200" height="80" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+                        <text x="380" y="125" text-anchor="middle" fill="#1a365d" font-size="10">If no free frame:</text>
+                        <text x="380" y="145" text-anchor="middle" fill="#1a365d" font-size="10">- Select victim page</text>
+                        <text x="380" y="160" text-anchor="middle" fill="#1a365d" font-size="10">- Write to disk if dirty</text>
+                        <text x="380" y="175" text-anchor="middle" fill="#1a365d" font-size="10">- Update victim's page table</text>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="cow">
+                <h2>Copy-on-Write (COW)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Copy-on-Write (COW)</strong> is a technique that allows parent and child processes to initially share pages in memory. If either process modifies a shared page, only then is a copy of the page created.</p>
+                </div>
+
+                <h3>How COW Works</h3>
+                <ol>
+                    <li>When fork() creates a child process, pages are shared between parent and child</li>
+                    <li>Shared pages are marked as copy-on-write (read-only)</li>
+                    <li>If either process tries to write to a shared page:
+                        <ul>
+                            <li>A page fault occurs</li>
+                            <li>OS creates a copy of the page for the writing process</li>
+                            <li>The copy is marked as writable</li>
+                        </ul>
+                    </li>
+                    <li>Only modified pages are copied, not the entire address space</li>
+                </ol>
+
+                <h3>Benefits of COW</h3>
+                <ul>
+                    <li><strong>Faster process creation:</strong> fork() is very fast since pages aren't copied immediately</li>
+                    <li><strong>Memory efficiency:</strong> Unmodified pages remain shared</li>
+                    <li><strong>exec() optimization:</strong> If child calls exec(), no pages need copying at all</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Copy-on-Write</div>
+                    <svg width="450" height="180" viewBox="0 0 450 180">
+                        <!-- Before Write -->
+                        <text x="100" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">Before Write</text>
+
+                        <circle cx="50" cy="60" r="25" fill="#3182ce"/>
+                        <text x="50" y="65" text-anchor="middle" fill="white" font-size="11">Parent</text>
+
+                        <circle cx="150" cy="60" r="25" fill="#3182ce"/>
+                        <text x="150" y="65" text-anchor="middle" fill="white" font-size="11">Child</text>
+
+                        <rect x="70" y="110" width="60" height="40" fill="#1a365d"/>
+                        <text x="100" y="135" text-anchor="middle" fill="white" font-size="10">Page A</text>
+
+                        <line x1="50" y1="85" x2="85" y2="110" stroke="#2c5282" stroke-width="2"/>
+                        <line x1="150" y1="85" x2="115" y2="110" stroke="#2c5282" stroke-width="2"/>
+
+                        <!-- After Write -->
+                        <text x="350" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">After Parent Writes</text>
+
+                        <circle cx="280" cy="60" r="25" fill="#3182ce"/>
+                        <text x="280" y="65" text-anchor="middle" fill="white" font-size="11">Parent</text>
+
+                        <circle cx="420" cy="60" r="25" fill="#3182ce"/>
+                        <text x="420" y="65" text-anchor="middle" fill="white" font-size="11">Child</text>
+
+                        <rect x="250" y="110" width="60" height="40" fill="#2c5282"/>
+                        <text x="280" y="130" text-anchor="middle" fill="white" font-size="9">Page A</text>
+                        <text x="280" y="142" text-anchor="middle" fill="white" font-size="8">(copy)</text>
+
+                        <rect x="390" y="110" width="60" height="40" fill="#1a365d"/>
+                        <text x="420" y="130" text-anchor="middle" fill="white" font-size="9">Page A</text>
+                        <text x="420" y="142" text-anchor="middle" fill="white" font-size="8">(original)</text>
+
+                        <line x1="280" y1="85" x2="280" y2="105" stroke="#2c5282" stroke-width="2"/>
+                        <line x1="420" y1="85" x2="420" y2="105" stroke="#2c5282" stroke-width="2"/>
+
+                        <!-- Arrow -->
+                        <line x1="180" y1="80" x2="230" y2="80" stroke="#4a5568" stroke-width="2"/>
+                        <polygon points="230,80 220,75 220,85" fill="#4a5568"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="page-replacement">
+                <h2>Page Replacement Algorithms</h2>
+
+                <p>When no free frame is available and a page fault occurs, the OS must select a <strong>victim page</strong> to replace.</p>
+
+                <h3>Reference String</h3>
+                <p>A sequence of page numbers that a process references. Used to evaluate algorithms.</p>
+                <p><strong>Example:</strong> 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</p>
+
+                <section id="fifo">
+                    <h3>FIFO (First-In, First-Out)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Replace the page that has been in memory the longest time (first to arrive).</p>
+                    </div>
+
+                    <h4>Example: 3 Frames</h4>
+                    <p>Reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</p>
+
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>7</td><td>7</td><td>7</td><td>2</td><td>2</td><td>2</td><td>2</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7</td><td>7</td><td>7</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td></td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td></td><td></td><td>*</td><td>*</td><td>*</td><td></td><td>*</td><td>*</td><td>*</td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Total Page Faults: 15</strong></p>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Belady's Anomaly</div>
+                        <p>With FIFO, increasing the number of frames can sometimes increase page faults. For example, the above reference string with 4 frames has more page faults than with 3 frames in some cases.</p>
+                    </div>
+                </section>
+
+                <section id="optimal">
+                    <h3>Optimal (OPT) Algorithm</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Replace the page that will not be used for the longest period of time in the future.</p>
+                    </div>
+
+                    <h4>Example: 3 Frames</h4>
+                    <p>Same reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</p>
+
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>7</td><td>7</td><td>7</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>7</td><td>7</td><td>7</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td></td><td>*</td><td></td><td>*</td><td></td><td></td><td>*</td><td></td><td></td><td>*</td><td></td><td></td><td></td><td>*</td><td></td><td></td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Total Page Faults: 9</strong></p>
+
+                    <p>Optimal algorithm is theoretical (requires future knowledge) but useful as a benchmark.</p>
+                </section>
+
+                <section id="lru">
+                    <h3>LRU (Least Recently Used)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Replace the page that has not been used for the longest period of time (past-based approximation of Optimal).</p>
+                    </div>
+
+                    <h4>Example: 3 Frames</h4>
+                    <p>Same reference string: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1</p>
+
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>7</th><th>0</th><th>1</th><th>2</th><th>0</th><th>3</th><th>0</th><th>4</th><th>2</th><th>3</th><th>0</th><th>3</th><th>2</th><th>1</th><th>2</th><th>0</th><th>1</th><th>7</th><th>0</th><th>1</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>7</td><td>7</td><td>7</td><td>2</td><td>2</td><td>2</td><td>2</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>7</td><td>7</td><td>7</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td></td><td>*</td><td></td><td>*</td><td>*</td><td></td><td>*</td><td></td><td></td><td>*</td><td></td><td>*</td><td></td><td>*</td><td></td><td></td>
+                        </tr>
+                    </table>
+
+                    <p><strong>Total Page Faults: 12</strong></p>
+
+                    <h4>Implementation Methods</h4>
+                    <ul>
+                        <li><strong>Counter:</strong> Each page entry has a time-of-use counter</li>
+                        <li><strong>Stack:</strong> Keep pages in a stack; move to top on access</li>
+                    </ul>
+
+                    <div class="info-box tip">
+                        <div class="info-box-title">LRU Does Not Suffer from Belady's Anomaly</div>
+                        <p>LRU (and Optimal) are <strong>stack algorithms</strong> - the set of pages in n frames is always a subset of pages in n+1 frames.</p>
+                    </div>
+                </section>
+
+                <section id="lru-approx">
+                    <h3>LRU Approximation Algorithms</h3>
+
+                    <p>True LRU requires hardware support (counters or stack). Many systems use approximations instead.</p>
+
+                    <h4>Reference Bit Algorithm</h4>
+                    <ul>
+                        <li>Each page has a reference bit, initially 0</li>
+                        <li>When page is accessed, hardware sets bit to 1</li>
+                        <li>When replacement needed, replace any page with reference bit = 0</li>
+                        <li>Periodically, OS clears all reference bits</li>
+                    </ul>
+
+                    <h4>Second-Chance (Clock) Algorithm</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>A FIFO-based algorithm that gives each page a "second chance" before replacement. Uses a circular queue and a reference bit.</p>
+                    </div>
+
+                    <ol>
+                        <li>Maintain a circular queue of pages (clock hand pointer)</li>
+                        <li>When replacement needed:
+                            <ul>
+                                <li>If page at clock hand has reference bit = 0: replace it</li>
+                                <li>If reference bit = 1: clear bit, move to next page</li>
+                            </ul>
+                        </li>
+                        <li>Continue until a victim is found</li>
+                    </ol>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: Second-Chance (Clock) Algorithm</div>
+                        <svg width="350" height="200" viewBox="0 0 350 200">
+                            <!-- Circular queue -->
+                            <circle cx="175" cy="100" r="70" fill="none" stroke="#1a365d" stroke-width="2"/>
+
+                            <!-- Pages as boxes on circle -->
+                            <rect x="160" y="20" width="30" height="25" fill="#3182ce"/>
+                            <text x="175" y="37" text-anchor="middle" fill="white" font-size="10">P0:1</text>
+
+                            <rect x="230" y="50" width="30" height="25" fill="#3182ce"/>
+                            <text x="245" y="67" text-anchor="middle" fill="white" font-size="10">P1:0</text>
+
+                            <rect x="250" y="110" width="30" height="25" fill="#3182ce"/>
+                            <text x="265" y="127" text-anchor="middle" fill="white" font-size="10">P2:1</text>
+
+                            <rect x="200" y="155" width="30" height="25" fill="#3182ce"/>
+                            <text x="215" y="172" text-anchor="middle" fill="white" font-size="10">P3:0</text>
+
+                            <rect x="120" y="155" width="30" height="25" fill="#3182ce"/>
+                            <text x="135" y="172" text-anchor="middle" fill="white" font-size="10">P4:1</text>
+
+                            <rect x="70" y="110" width="30" height="25" fill="#3182ce"/>
+                            <text x="85" y="127" text-anchor="middle" fill="white" font-size="10">P5:0</text>
+
+                            <rect x="90" y="50" width="30" height="25" fill="#3182ce"/>
+                            <text x="105" y="67" text-anchor="middle" fill="white" font-size="10">P6:1</text>
+
+                            <!-- Clock hand pointing to P1 -->
+                            <line x1="175" y1="100" x2="230" y2="62" stroke="#dc2626" stroke-width="3"/>
+                            <polygon points="230,62 220,58 222,68" fill="#dc2626"/>
+
+                            <!-- Legend -->
+                            <text x="175" y="195" text-anchor="middle" fill="#4a5568" font-size="10">P1:0 = Page 1 with ref bit 0 (victim)</text>
+                        </svg>
+                    </div>
+
+                    <h4>Enhanced Second-Chance Algorithm</h4>
+                    <p>Uses both reference bit and modify (dirty) bit. Priority for replacement:</p>
+                    <table>
+                        <tr>
+                            <th>Priority</th>
+                            <th>Reference</th>
+                            <th>Modify</th>
+                            <th>Meaning</th>
+                        </tr>
+                        <tr>
+                            <td>1 (Best)</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td>Not recently used, not modified</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>Not recently used, modified (need write)</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>Recently used, not modified</td>
+                        </tr>
+                        <tr>
+                            <td>4 (Worst)</td>
+                            <td>1</td>
+                            <td>1</td>
+                            <td>Recently used and modified</td>
+                        </tr>
+                    </table>
+
+                    <h4>Counting-Based Algorithms</h4>
+                    <ul>
+                        <li><strong>LFU (Least Frequently Used):</strong> Replace page with smallest count of references</li>
+                        <li><strong>MFU (Most Frequently Used):</strong> Replace page with largest count (newly brought page has low count)</li>
+                    </ul>
+                </section>
+
+                <section id="replacement-examples">
+                    <h3>Page Replacement Worked Examples</h3>
+
+                    <h4>Example 1: Comparing All Three Algorithms</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <p>Reference string: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5. Frames = 3. Compare FIFO, LRU, and Optimal.</p>
+                    </div>
+
+                    <p><strong>FIFO:</strong></p>
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>5</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td></td><td></td><td>*</td><td>*</td><td>*</td>
+                        </tr>
+                    </table>
+                    <p><strong>FIFO Page Faults: 10</strong></p>
+
+                    <p><strong>LRU:</strong></p>
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>4</td><td>4</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td>5</td><td>5</td><td>5</td><td>3</td><td>3</td><td>5</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td></td><td>*</td><td>*</td><td>*</td>
+                        </tr>
+                    </table>
+                    <p><strong>LRU Page Faults: 10</strong></p>
+
+                    <p><strong>Optimal:</strong></p>
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>3</td><td>3</td><td>3</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>4</td><td>4</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>3</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td></td><td></td><td>*</td><td></td><td></td><td>*</td><td>*</td><td></td>
+                        </tr>
+                    </table>
+                    <p><strong>Optimal Page Faults: 7</strong></p>
+
+                    <h4>Example 2: Belady's Anomaly Demonstration</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <p>Reference string: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5. Compare FIFO with 3 frames vs 4 frames.</p>
+                    </div>
+
+                    <p><strong>FIFO with 3 frames:</strong> 9 page faults (as shown above)</p>
+
+                    <p><strong>FIFO with 4 frames:</strong></p>
+                    <table>
+                        <tr>
+                            <th>Ref</th>
+                            <th>1</th><th>2</th><th>3</th><th>4</th><th>1</th><th>2</th><th>5</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        </tr>
+                        <tr>
+                            <td>F1</td>
+                            <td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td>
+                        </tr>
+                        <tr>
+                            <td>F2</td>
+                            <td></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td>
+                        </tr>
+                        <tr>
+                            <td>F3</td>
+                            <td></td><td></td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td><td>2</td>
+                        </tr>
+                        <tr>
+                            <td>F4</td>
+                            <td></td><td></td><td></td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>3</td><td>3</td><td>3</td>
+                        </tr>
+                        <tr>
+                            <td>PF?</td>
+                            <td>*</td><td>*</td><td>*</td><td>*</td><td></td><td></td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td><td>*</td>
+                        </tr>
+                    </table>
+                    <p><strong>FIFO with 4 frames: 10 page faults!</strong></p>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Belady's Anomaly Confirmed</div>
+                        <p>More frames (4) caused MORE page faults (10) than fewer frames (3 frames: 9 faults). This counterintuitive behavior only occurs with FIFO, not with LRU or Optimal.</p>
+                    </div>
+
+                    <h4>Example 3: EAT with Page Faults</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <p>Memory access time = 200 ns. Average page fault service time = 10 ms. If EAT must be no more than 220 ns, what is the maximum acceptable page fault rate?</p>
+                    </div>
+
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>EAT = (1 - p) * 200 + p * 10,000,000 (converting 10 ms to ns)</li>
+                        <li>220 = 200 - 200p + 10,000,000p</li>
+                        <li>220 = 200 + 9,999,800p</li>
+                        <li>20 = 9,999,800p</li>
+                        <li>p = 20 / 9,999,800 = 0.000002 = <strong>0.0002%</strong></li>
+                    </ul>
+                    <p>Only 1 page fault in 500,000 accesses is acceptable!</p>
+                </section>
+
+                <section id="frame-allocation">
+                    <h3>Frame Allocation Strategies</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>Frame allocation</strong> determines how many frames each process gets. The total number of frames is fixed, so allocating more to one process means fewer for others.</p>
+                    </div>
+
+                    <h4>Minimum Number of Frames</h4>
+                    <p>Each process needs a minimum number of frames determined by the instruction set architecture. Must be enough to hold all pages that any single instruction can reference.</p>
+
+                    <h4>Allocation Algorithms</h4>
+                    <table>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Description</th>
+                            <th>Example (100 frames, 2 processes)</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Equal Allocation</strong></td>
+                            <td>Divide frames equally among processes</td>
+                            <td>P1: 50 frames, P2: 50 frames</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Proportional Allocation</strong></td>
+                            <td>Allocate based on process size</td>
+                            <td>If P1=20KB, P2=80KB: P1 gets 20, P2 gets 80</td>
+                        </tr>
+                    </table>
+
+                    <h4>Proportional Allocation Formula</h4>
+                    <div class="formula">
+                        Frames for Process i = (Size of Process i / Total Size of All Processes) * Total Frames
+                    </div>
+
+                    <h4>Example: Proportional Allocation</h4>
+                    <div class="info-box definition">
+                        <div class="info-box-title">Problem</div>
+                        <p>Total frames = 64. Three processes: P1 (10 pages), P2 (127 pages), P3 (45 pages). Calculate frame allocation.</p>
+                    </div>
+
+                    <p><strong>Solution:</strong></p>
+                    <ul>
+                        <li>Total pages = 10 + 127 + 45 = 182</li>
+                        <li>P1: (10/182) * 64 = 3.5 → 4 frames</li>
+                        <li>P2: (127/182) * 64 = 44.7 → 45 frames</li>
+                        <li>P3: (45/182) * 64 = 15.8 → 15 frames</li>
+                        <li>Total: 4 + 45 + 15 = 64 ✓</li>
+                    </ul>
+
+                    <h4>Global vs Local Replacement</h4>
+                    <table>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Global Replacement</th>
+                            <th>Local Replacement</th>
+                        </tr>
+                        <tr>
+                            <td>Scope</td>
+                            <td>Select victim from all frames</td>
+                            <td>Select victim only from process's own frames</td>
+                        </tr>
+                        <tr>
+                            <td>Flexibility</td>
+                            <td>High - frames flow to where needed</td>
+                            <td>Low - fixed allocation</td>
+                        </tr>
+                        <tr>
+                            <td>Performance</td>
+                            <td>Better throughput overall</td>
+                            <td>More predictable per-process</td>
+                        </tr>
+                        <tr>
+                            <td>Problem</td>
+                            <td>Process can affect others' performance</td>
+                            <td>May not use memory efficiently</td>
+                        </tr>
+                    </table>
+                </section>
+
+                <h3>Algorithm Comparison</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Page Faults (above example)</th>
+                        <th>Belady's Anomaly?</th>
+                        <th>Implementation</th>
+                    </tr>
+                    <tr>
+                        <td>FIFO</td>
+                        <td>15</td>
+                        <td>Yes</td>
+                        <td>Simple (queue)</td>
+                    </tr>
+                    <tr>
+                        <td>Optimal</td>
+                        <td>9</td>
+                        <td>No</td>
+                        <td>Impossible (needs future)</td>
+                    </tr>
+                    <tr>
+                        <td>LRU</td>
+                        <td>12</td>
+                        <td>No</td>
+                        <td>Moderate (counters/stack)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="thrashing">
+                <h2>Thrashing</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Thrashing</strong> occurs when a system spends more time paging (swapping pages in and out) than executing processes. CPU utilization drops dramatically.</p>
+                </div>
+
+                <h3>Cause</h3>
+                <p>When processes don't have enough frames, they constantly page fault. The OS brings in pages but immediately needs to replace them, causing a cycle of page faults.</p>
+
+                <h3>Signs of Thrashing</h3>
+                <ul>
+                    <li>High page fault rate</li>
+                    <li>Low CPU utilization despite high process load</li>
+                    <li>Disk constantly busy with paging</li>
+                </ul>
+
+                <h3>Solutions</h3>
+                <ul>
+                    <li><strong>Working Set Model:</strong> Track the working set of each process and ensure it fits in memory</li>
+                    <li><strong>Page Fault Frequency:</strong> Monitor page fault rate; if too high, allocate more frames; if too low, reduce frames</li>
+                    <li><strong>Reduce degree of multiprogramming:</strong> Suspend some processes to free memory</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Thrashing - CPU Utilization vs Multiprogramming</div>
+                    <svg width="400" height="200" viewBox="0 0 400 200">
+                        <!-- Axes -->
+                        <line x1="50" y1="170" x2="370" y2="170" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="50" y1="170" x2="50" y2="20" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Labels -->
+                        <text x="210" y="195" text-anchor="middle" fill="#1a365d" font-size="12">Degree of Multiprogramming</text>
+                        <text x="25" y="95" text-anchor="middle" fill="#1a365d" font-size="12" transform="rotate(-90, 25, 95)">CPU Utilization</text>
+
+                        <!-- Curve -->
+                        <path d="M60 160 Q150 60 200 50 Q250 50 280 80 Q320 130 360 165" stroke="#3182ce" stroke-width="3" fill="none"/>
+
+                        <!-- Thrashing point -->
+                        <circle cx="200" cy="50" r="4" fill="#dc2626"/>
+                        <text x="220" y="45" fill="#dc2626" font-size="10">Thrashing begins</text>
+
+                        <!-- Arrow showing drop -->
+                        <path d="M280 80 L330 140" stroke="#dc2626" stroke-width="1" stroke-dasharray="5,3"/>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="working-set">
+                <h2>Working Set Model</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>The <strong>Working Set</strong> of a process is the set of pages that the process is currently using. Formally, it's the set of pages referenced in the last Δ (delta) time units.</p>
+                </div>
+
+                <h3>Working Set Window (Δ)</h3>
+                <p>Δ is the working set window - a fixed number of page references. Pages used within the last Δ references constitute the working set.</p>
+
+                <h4>Example</h4>
+                <p>Reference string: ...2, 6, 1, 5, 7, 7, 7, 7, 5, 1, 6, 2, 3, 4, 1, 2, 3, 4, 4, 4, 3, 4, 3, 4, 4, 4, 1, 3, 2, 3, 4, 4, 4...</p>
+                <p>If Δ = 10 and we're at reference time t:</p>
+                <ul>
+                    <li>WS(t₁) at position marked might be: {1, 2, 5, 6, 7}</li>
+                    <li>WS(t₂) at later position might be: {3, 4}</li>
+                </ul>
+
+                <h3>Working Set Size (WSS)</h3>
+                <div class="formula">
+                    WSS(i) = Number of pages in working set of process i
+                </div>
+
+                <p>Total demand on frames = D = Σ WSS(i) for all processes i</p>
+
+                <ul>
+                    <li>If D > total available frames → thrashing will occur</li>
+                    <li>If D ≤ total available frames → system is stable</li>
+                </ul>
+
+                <h3>Using the Working Set Model</h3>
+                <ol>
+                    <li>Monitor each process's working set</li>
+                    <li>Allocate enough frames for each working set</li>
+                    <li>If sum of all working sets exceeds available frames:
+                        <ul>
+                            <li>Suspend one or more processes</li>
+                            <li>Release their frames to other processes</li>
+                        </ul>
+                    </li>
+                    <li>Resume suspended processes when enough frames available</li>
+                </ol>
+
+                <h3>Page Fault Frequency (PFF) Scheme</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Page Fault Frequency</strong> is a more direct approach to preventing thrashing. It establishes upper and lower bounds on page fault rate.</p>
+                </div>
+
+                <ul>
+                    <li>If page fault rate > upper bound → allocate more frames to process</li>
+                    <li>If page fault rate < lower bound → remove frames from process</li>
+                    <li>If no frames available when needed → suspend a process</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Page Fault Frequency Scheme</div>
+                    <svg width="400" height="180" viewBox="0 0 400 180">
+                        <!-- Axes -->
+                        <line x1="50" y1="150" x2="370" y2="150" stroke="#1a365d" stroke-width="2"/>
+                        <line x1="50" y1="150" x2="50" y2="20" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Labels -->
+                        <text x="210" y="175" text-anchor="middle" fill="#1a365d" font-size="11">Number of Frames</text>
+                        <text x="25" y="85" text-anchor="middle" fill="#1a365d" font-size="11" transform="rotate(-90, 25, 85)">Page Fault Rate</text>
+
+                        <!-- Curve -->
+                        <path d="M70 40 Q120 60 180 90 Q250 120 350 140" stroke="#3182ce" stroke-width="3" fill="none"/>
+
+                        <!-- Upper bound line -->
+                        <line x1="50" y1="50" x2="370" y2="50" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3"/>
+                        <text x="375" y="55" fill="#dc2626" font-size="10">Upper bound</text>
+
+                        <!-- Lower bound line -->
+                        <line x1="50" y1="120" x2="370" y2="120" stroke="#276749" stroke-width="2" stroke-dasharray="5,3"/>
+                        <text x="375" y="125" fill="#276749" font-size="10">Lower bound</text>
+
+                        <!-- Regions -->
+                        <text x="100" y="35" fill="#dc2626" font-size="9">Increase frames</text>
+                        <text x="280" y="135" fill="#276749" font-size="9">Decrease frames</text>
+                    </svg>
+                </div>
+
+                <h3>Choosing Working Set Window Size (Δ)</h3>
+                <table>
+                    <tr>
+                        <th>Δ Size</th>
+                        <th>Effect</th>
+                    </tr>
+                    <tr>
+                        <td>Too small</td>
+                        <td>Won't capture entire locality; more page faults</td>
+                    </tr>
+                    <tr>
+                        <td>Too large</td>
+                        <td>May span multiple localities; over-allocation of frames</td>
+                    </tr>
+                    <tr>
+                        <td>Infinite</td>
+                        <td>Working set = all pages ever referenced</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="cache">
+                <h2>Cache Memory Organization</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Cache memory</strong> is a small, fast memory located between CPU and main memory. It stores frequently accessed data to reduce average memory access time.</p>
+                </div>
+
+                <h3>Memory Hierarchy</h3>
+                <table>
+                    <tr>
+                        <th>Level</th>
+                        <th>Speed</th>
+                        <th>Size</th>
+                        <th>Cost/Byte</th>
+                    </tr>
+                    <tr>
+                        <td>CPU Registers</td>
+                        <td>Fastest</td>
+                        <td>< 1 KB</td>
+                        <td>Highest</td>
+                    </tr>
+                    <tr>
+                        <td>L1 Cache</td>
+                        <td>~1-2 ns</td>
+                        <td>32-64 KB</td>
+                        <td>Very High</td>
+                    </tr>
+                    <tr>
+                        <td>L2 Cache</td>
+                        <td>~3-10 ns</td>
+                        <td>256 KB - 1 MB</td>
+                        <td>High</td>
+                    </tr>
+                    <tr>
+                        <td>L3 Cache</td>
+                        <td>~10-20 ns</td>
+                        <td>4-50 MB</td>
+                        <td>Moderate</td>
+                    </tr>
+                    <tr>
+                        <td>Main Memory</td>
+                        <td>~100 ns</td>
+                        <td>4-64 GB</td>
+                        <td>Low</td>
+                    </tr>
+                    <tr>
+                        <td>Disk/SSD</td>
+                        <td>~10 ms / 0.1 ms</td>
+                        <td>TB</td>
+                        <td>Very Low</td>
+                    </tr>
+                </table>
+
+                <h3>Cache Hit and Miss</h3>
+                <ul>
+                    <li><strong>Cache Hit:</strong> Data found in cache - fast access</li>
+                    <li><strong>Cache Miss:</strong> Data not in cache - must fetch from main memory</li>
+                </ul>
+
+                <div class="formula">
+                    Hit Ratio = Number of Hits / Total Accesses
+                </div>
+                <div class="formula">
+                    Effective Access Time = Hit Ratio * Cache Time + (1 - Hit Ratio) * Memory Time
+                </div>
+            </section>
+
+            <section id="locality">
+                <h2>Locality of Reference</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Locality of reference</strong> is the tendency of a program to access a relatively small portion of its address space at any given time. This makes caching and virtual memory effective.</p>
+                </div>
+
+                <h3>Types of Locality</h3>
+
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Temporal Locality</strong></td>
+                        <td>Recently accessed items likely to be accessed again soon</td>
+                        <td>Loop counter variable</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Spatial Locality</strong></td>
+                        <td>Items near recently accessed items likely to be accessed</td>
+                        <td>Array elements accessed sequentially</td>
+                    </tr>
+                </table>
+
+                <h3>Why Locality Matters</h3>
+                <ul>
+                    <li>Makes caching effective (high hit ratio)</li>
+                    <li>Makes demand paging practical (working set fits in memory)</li>
+                    <li>Basis for prediction in prefetching</li>
+                </ul>
+            </section>
+
+            <section id="summary" class="exam-section">
+                <h2>Unit IV Summary</h2>
+
+                <h3>Key Formulas</h3>
+                <div class="formula">
+                    Physical Address (Paging) = Frame Number * Page Size + Offset
+                </div>
+                <div class="formula">
+                    Page Number = Logical Address / Page Size
+                </div>
+                <div class="formula">
+                    Offset = Logical Address mod Page Size
+                </div>
+                <div class="formula">
+                    Number of Pages = Logical Address Space / Page Size
+                </div>
+                <div class="formula">
+                    Page Table Size = Number of Pages * Entry Size
+                </div>
+                <div class="formula">
+                    EAT (with TLB) = hit_ratio * (TLB_time + mem_time) + (1 - hit_ratio) * (TLB_time + 2 * mem_time)
+                </div>
+                <div class="formula">
+                    EAT (with paging) = (1-p) * memory_time + p * page_fault_time
+                </div>
+                <div class="formula">
+                    Hit Ratio = Hits / Total_Accesses
+                </div>
+                <div class="formula">
+                    Frames for Process i = (Size_i / Total_Size) * Total_Frames (Proportional Allocation)
+                </div>
+
+                <h3>Key Definitions</h3>
+                <ul>
+                    <li><strong>Internal Fragmentation:</strong> Wasted space within allocated block</li>
+                    <li><strong>External Fragmentation:</strong> Free memory not contiguous</li>
+                    <li><strong>Page Fault:</strong> Access to page not in memory</li>
+                    <li><strong>Thrashing:</strong> Excessive paging, low CPU utilization</li>
+                    <li><strong>Working Set:</strong> Pages actively used by process in window Δ</li>
+                    <li><strong>TLB:</strong> Cache for page table entries</li>
+                    <li><strong>Belady's Anomaly:</strong> More frames causing more page faults (FIFO only)</li>
+                    <li><strong>Copy-on-Write:</strong> Share pages until modification occurs</li>
+                    <li><strong>Valid/Invalid Bit:</strong> Indicates if page is in memory</li>
+                    <li><strong>Dirty Bit:</strong> Page has been modified (needs write-back)</li>
+                </ul>
+
+                <h3>Algorithm Summary Table</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Strategy</th>
+                        <th>Belady's?</th>
+                        <th>Implementation</th>
+                    </tr>
+                    <tr>
+                        <td>FIFO</td>
+                        <td>Replace oldest page</td>
+                        <td>Yes</td>
+                        <td>Queue</td>
+                    </tr>
+                    <tr>
+                        <td>Optimal</td>
+                        <td>Replace page not used longest in future</td>
+                        <td>No</td>
+                        <td>Impossible (needs future)</td>
+                    </tr>
+                    <tr>
+                        <td>LRU</td>
+                        <td>Replace least recently used page</td>
+                        <td>No</td>
+                        <td>Counters or stack</td>
+                    </tr>
+                    <tr>
+                        <td>Second Chance</td>
+                        <td>FIFO with reference bit</td>
+                        <td>Yes</td>
+                        <td>Circular queue</td>
+                    </tr>
+                    <tr>
+                        <td>LFU</td>
+                        <td>Replace least frequently used</td>
+                        <td>Yes</td>
+                        <td>Counters</td>
+                    </tr>
+                </table>
+
+                <h3>Frequently Asked Exam Questions</h3>
+                <div class="exam-question">
+                    <strong>Q1:</strong> Explain paging with address translation. Given logical address and page table, find physical address. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q2:</strong> Compare FIFO, LRU, and Optimal page replacement algorithms with a numerical example. [10-12 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q3:</strong> Differentiate between paging and segmentation. Give examples of each. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q4:</strong> Explain demand paging. Calculate effective access time given page fault rate. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q5:</strong> What is thrashing? How can it be prevented using the working set model? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q6:</strong> Explain the TLB. Calculate effective memory access time with TLB hit ratio. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q7:</strong> What is Belady's Anomaly? Which algorithms suffer from it? Demonstrate with an example. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q8:</strong> Explain hierarchical (multi-level) page tables. Why are they needed? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q9:</strong> Compare internal and external fragmentation. Which memory schemes cause each? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q10:</strong> Explain the Second-Chance (Clock) page replacement algorithm. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q11:</strong> What is Copy-on-Write? How does it improve process creation efficiency? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q12:</strong> Explain global vs local page replacement. What are the trade-offs? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q13:</strong> Given a segment table, calculate physical addresses. When does segmentation fault occur? [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q14:</strong> Explain the page fault handling procedure with a diagram. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q15:</strong> Compare equal allocation and proportional allocation for frame distribution. Solve a numerical. [5-6 marks]
+                </div>
+
+                <h3>Common Student Mistakes</h3>
+                <ul>
+                    <li>Confusing page number with frame number in address translation</li>
+                    <li>Forgetting to track "least recently used" correctly - update on EVERY access, not just page faults</li>
+                    <li>Mixing up internal vs external fragmentation (paging has internal, segmentation has external)</li>
+                    <li>Not converting time units (ms vs ns) in EAT calculations</li>
+                    <li>For Optimal, forgetting it requires future knowledge (look AHEAD in reference string)</li>
+                    <li>In FIFO, replacing the wrong page - replace based on arrival order, not position in memory</li>
+                    <li>Thinking more frames always means fewer page faults (Belady's Anomaly disproves this for FIFO)</li>
+                    <li>Confusing page size with number of pages</li>
+                    <li>Forgetting the offset is copied unchanged from logical to physical address</li>
+                    <li>In segmentation, not checking offset < limit before calculating physical address</li>
+                    <li>Calculating page table size incorrectly (entries * entry size, NOT pages * page size)</li>
+                    <li>Forgetting that TLB miss requires TWO memory accesses (page table + data)</li>
+                    <li>In LRU, updating recency only on page faults instead of every access</li>
+                    <li>Confusing working set model with page replacement algorithms</li>
+                    <li>Assuming thrashing only happens with too few total frames (it's about working set fit)</li>
+                </ul>
+
+                <div class="summary-box">
+                    <h3>If You Remember Only 5 Things...</h3>
+                    <ol>
+                        <li><strong>Paging eliminates external fragmentation</strong> (fixed-size pages/frames); segmentation has external fragmentation</li>
+                        <li><strong>Address translation:</strong> Page # = address / page_size; Offset = address mod page_size; Physical = frame * page_size + offset</li>
+                        <li><strong>Demand paging:</strong> Load pages only when accessed (page fault triggers loading)</li>
+                        <li><strong>LRU is practical optimal:</strong> Replace least recently used page; doesn't suffer Belady's Anomaly</li>
+                        <li><strong>Thrashing = too much paging:</strong> Prevented by working set model (allocate frames for each process's working set)</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="unit-nav">
+                <a href="unit3.html">Previous: Unit III</a>
+                <a href="unit5.html">Next: Unit V - I/O & File Systems</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

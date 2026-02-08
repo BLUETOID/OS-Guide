@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit V: I/O Management, Disk Scheduling, and File Systems</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">OS Study Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="unit1.html">Unit I</a></li>
+                    <li><a href="unit2.html">Unit II</a></li>
+                    <li><a href="unit3.html">Unit III</a></li>
+                    <li><a href="unit4.html">Unit IV</a></li>
+                    <li><a href="unit5.html" class="active">Unit V</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">I/O & Disk</div>
+                <ul>
+                    <li><a href="#io-devices">I/O Devices</a></li>
+                    <li><a href="#io-subsystem">I/O Subsystems</a></li>
+                    <li><a href="#io-buffering">I/O Buffering</a></li>
+                    <li><a href="#disk-structure">Disk Structure</a></li>
+                    <li><a href="#disk-scheduling">Disk Scheduling</a></li>
+                    <li class="sub-item"><a href="#fcfs-disk">FCFS</a></li>
+                    <li class="sub-item"><a href="#sstf">SSTF</a></li>
+                    <li class="sub-item"><a href="#scan">SCAN</a></li>
+                    <li class="sub-item"><a href="#cscan">C-SCAN</a></li>
+                    <li class="sub-item"><a href="#look">LOOK & C-LOOK</a></li>
+                    <li><a href="#disk-examples">Disk Scheduling Examples</a></li>
+                    <li><a href="#raid">RAID</a></li>
+                    <li><a href="#ssd">SSD vs HDD</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">File Systems</div>
+                <ul>
+                    <li><a href="#file-concept">File Concept</a></li>
+                    <li><a href="#file-organization">File Organization</a></li>
+                    <li><a href="#file-access">Access Mechanisms</a></li>
+                    <li><a href="#directories">Directories</a></li>
+                    <li><a href="#file-sharing">File Sharing</a></li>
+                    <li><a href="#implementation">Implementation</a></li>
+                    <li><a href="#allocation-examples">Allocation Examples</a></li>
+                    <li><a href="#protection">Protection & Security</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <ul>
+                    <li><a href="#summary">Unit Summary</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <h1>Unit V: I/O Management, Disk Scheduling, and File Systems</h1>
+
+            <!-- I/O MANAGEMENT SECTION -->
+            <section id="io-devices">
+                <h2>I/O Devices</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>I/O devices</strong> are hardware components that allow communication between the computer and the external world. The OS manages these devices through device drivers and I/O subsystems.</p>
+                </div>
+
+                <h3>Classification of I/O Devices</h3>
+                <table>
+                    <tr>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Examples</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Block Devices</strong></td>
+                        <td>Store data in fixed-size blocks; addressable</td>
+                        <td>Hard disk, SSD, USB drive</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Character Devices</strong></td>
+                        <td>Stream of characters; not addressable</td>
+                        <td>Keyboard, mouse, printer</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Network Devices</strong></td>
+                        <td>Send/receive data packets</td>
+                        <td>Network cards (NIC)</td>
+                    </tr>
+                </table>
+
+                <h3>Device Controllers</h3>
+                <p>Each device has a controller (adapter) that interfaces between the device and the computer bus:</p>
+                <ul>
+                    <li>Contains registers for data, control, and status</li>
+                    <li>May have on-board memory buffer</li>
+                    <li>Communicates with CPU via I/O ports or memory-mapped I/O</li>
+                </ul>
+            </section>
+
+            <section id="io-subsystem">
+                <h2>I/O Subsystems</h2>
+
+                <p>The kernel's I/O subsystem provides several services to manage I/O:</p>
+
+                <h3>I/O Scheduling</h3>
+                <p>Orders I/O requests for efficiency. Important for disk scheduling where seek time is significant.</p>
+
+                <h3>I/O Methods</h3>
+                <table>
+                    <tr>
+                        <th>Method</th>
+                        <th>Description</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Programmed I/O (Polling)</strong></td>
+                        <td>CPU continuously checks device status</td>
+                        <td>Simple, low-speed devices</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interrupt-Driven I/O</strong></td>
+                        <td>Device notifies CPU when ready via interrupt</td>
+                        <td>Most devices</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DMA (Direct Memory Access)</strong></td>
+                        <td>Device transfers data directly to/from memory</td>
+                        <td>High-speed, bulk transfers (disk)</td>
+                    </tr>
+                </table>
+
+                <h3>DMA (Direct Memory Access)</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>DMA</strong> allows devices to transfer data to/from memory without CPU involvement. The CPU sets up the transfer and is interrupted when complete.</p>
+                </div>
+
+                <ol>
+                    <li>CPU initiates transfer (gives DMA controller address, count)</li>
+                    <li>DMA controller transfers data block by block</li>
+                    <li>DMA controller interrupts CPU when transfer complete</li>
+                    <li>CPU can do other work during transfer</li>
+                </ol>
+            </section>
+
+            <section id="io-buffering">
+                <h2>I/O Buffering</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>Buffering</strong> is holding data in memory while it is being transferred between devices or between a device and a process.</p>
+                </div>
+
+                <h3>Reasons for Buffering</h3>
+                <ul>
+                    <li><strong>Speed mismatch:</strong> Between producer and consumer</li>
+                    <li><strong>Transfer size mismatch:</strong> Different block sizes</li>
+                    <li><strong>Copy semantics:</strong> Ensure data consistency</li>
+                </ul>
+
+                <h3>Types of Buffering</h3>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Single Buffering</strong></td>
+                        <td>One buffer shared between producer and consumer</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Double Buffering</strong></td>
+                        <td>Two buffers; one being filled while other is emptied</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Circular Buffering</strong></td>
+                        <td>Multiple buffers arranged in a ring</td>
+                    </tr>
+                </table>
+
+                <h3>Related Concepts</h3>
+                <ul>
+                    <li><strong>Caching:</strong> Keeping a copy of data in faster storage</li>
+                    <li><strong>Spooling:</strong> Holding output for a slow device (e.g., print queue)</li>
+                </ul>
+            </section>
+
+            <section id="disk-structure">
+                <h2>Disk Storage Structure</h2>
+
+                <h3>Disk Components</h3>
+                <ul>
+                    <li><strong>Platter:</strong> Circular disk coated with magnetic material</li>
+                    <li><strong>Surface:</strong> Each platter has two surfaces</li>
+                    <li><strong>Track:</strong> Concentric circles on a surface</li>
+                    <li><strong>Sector:</strong> Segment of a track (typically 512 bytes or 4 KB)</li>
+                    <li><strong>Cylinder:</strong> Set of tracks at same position on all surfaces</li>
+                    <li><strong>Head:</strong> Read/write head for each surface</li>
+                    <li><strong>Arm:</strong> Moves heads to desired track</li>
+                </ul>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: Disk Structure</div>
+                    <svg width="400" height="250" viewBox="0 0 400 250">
+                        <!-- Disk platter -->
+                        <ellipse cx="200" cy="130" rx="150" ry="50" fill="#e2e8f0" stroke="#1a365d" stroke-width="2"/>
+
+                        <!-- Tracks (concentric) -->
+                        <ellipse cx="200" cy="130" rx="120" ry="40" fill="none" stroke="#3182ce" stroke-width="1"/>
+                        <ellipse cx="200" cy="130" rx="90" ry="30" fill="none" stroke="#3182ce" stroke-width="1"/>
+                        <ellipse cx="200" cy="130" rx="60" ry="20" fill="none" stroke="#3182ce" stroke-width="1"/>
+
+                        <!-- Spindle -->
+                        <circle cx="200" cy="130" r="15" fill="#1a365d"/>
+
+                        <!-- Arm -->
+                        <rect x="300" y="120" width="80" height="10" fill="#2c5282"/>
+                        <circle cx="300" cy="125" r="8" fill="#3182ce"/>
+
+                        <!-- Labels -->
+                        <text x="200" y="30" text-anchor="middle" fill="#1a365d" font-size="12">Track</text>
+                        <line x1="200" y1="35" x2="200" y2="90" stroke="#1a365d" stroke-width="1" stroke-dasharray="3,3"/>
+
+                        <text x="340" y="110" text-anchor="middle" fill="#1a365d" font-size="12">Read/Write Head</text>
+
+                        <text x="70" y="130" text-anchor="middle" fill="#1a365d" font-size="11">Sector</text>
+                        <line x1="85" y1="125" x2="105" y2="120" stroke="#1a365d" stroke-width="1"/>
+
+                        <text x="200" y="200" text-anchor="middle" fill="#4a5568" font-size="12">Platter Surface</text>
+                    </svg>
+                </div>
+
+                <h3>Disk Access Time</h3>
+                <div class="formula">
+                    Access Time = Seek Time + Rotational Latency + Transfer Time
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Description</th>
+                        <th>Typical Time</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Seek Time</strong></td>
+                        <td>Time to move head to correct track</td>
+                        <td>4-10 ms</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rotational Latency</strong></td>
+                        <td>Time for sector to rotate under head</td>
+                        <td>2-6 ms (avg = half rotation)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transfer Time</strong></td>
+                        <td>Time to read/write data</td>
+                        <td>< 0.1 ms per sector</td>
+                    </tr>
+                </table>
+
+                <p><strong>Key insight:</strong> Seek time dominates. Disk scheduling aims to minimize total seek time.</p>
+            </section>
+
+            <section id="disk-scheduling">
+                <h2>Disk Scheduling Algorithms</h2>
+
+                <p>Goal: Minimize head movement (seek time) when servicing disk requests.</p>
+
+                <p><strong>Example Queue:</strong> Request sequence: 98, 183, 37, 122, 14, 124, 65, 67</p>
+                <p><strong>Current head position:</strong> 53</p>
+                <p><strong>Disk range:</strong> 0 - 199</p>
+
+                <section id="fcfs-disk">
+                    <h3>FCFS (First-Come, First-Served)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Service requests in the order they arrive. Simple but not optimal.</p>
+                    </div>
+
+                    <h4>Head Movement Sequence</h4>
+                    <p>53 -> 98 -> 183 -> 37 -> 122 -> 14 -> 124 -> 65 -> 67</p>
+
+                    <h4>Calculation</h4>
+                    <pre><code>|53-98| = 45
+|98-183| = 85
+|183-37| = 146
+|37-122| = 85
+|122-14| = 108
+|14-124| = 110
+|124-65| = 59
+|65-67| = 2
+
+Total Head Movement = 45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = 640 cylinders</code></pre>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: FCFS Disk Scheduling</div>
+                        <svg width="500" height="200" viewBox="0 0 500 200">
+                            <!-- Scale -->
+                            <line x1="40" y1="180" x2="480" y2="180" stroke="#1a365d" stroke-width="2"/>
+                            <text x="40" y="195" text-anchor="middle" fill="#4a5568" font-size="10">0</text>
+                            <text x="260" y="195" text-anchor="middle" fill="#4a5568" font-size="10">100</text>
+                            <text x="480" y="195" text-anchor="middle" fill="#4a5568" font-size="10">199</text>
+
+                            <!-- Head movement path -->
+                            <polyline points="93,20 137,40 244,60 82,80 171,100 51,120 173,140 104,160 106,175"
+                                      fill="none" stroke="#3182ce" stroke-width="2"/>
+
+                            <!-- Points -->
+                            <circle cx="93" cy="20" r="4" fill="#1a365d"/>
+                            <text x="93" y="15" text-anchor="middle" fill="#1a365d" font-size="9">53</text>
+                            <circle cx="137" cy="40" r="4" fill="#3182ce"/>
+                            <text x="137" y="35" text-anchor="middle" fill="#3182ce" font-size="9">98</text>
+                            <circle cx="244" cy="60" r="4" fill="#3182ce"/>
+                            <text x="244" y="55" text-anchor="middle" fill="#3182ce" font-size="9">183</text>
+                            <circle cx="82" cy="80" r="4" fill="#3182ce"/>
+                            <text x="82" y="75" text-anchor="middle" fill="#3182ce" font-size="9">37</text>
+                            <circle cx="171" cy="100" r="4" fill="#3182ce"/>
+                            <text x="171" y="95" text-anchor="middle" fill="#3182ce" font-size="9">122</text>
+                            <circle cx="51" cy="120" r="4" fill="#3182ce"/>
+                            <text x="51" y="115" text-anchor="middle" fill="#3182ce" font-size="9">14</text>
+                            <circle cx="173" cy="140" r="4" fill="#3182ce"/>
+                            <text x="173" y="135" text-anchor="middle" fill="#3182ce" font-size="9">124</text>
+                            <circle cx="104" cy="160" r="4" fill="#3182ce"/>
+                            <text x="104" y="155" text-anchor="middle" fill="#3182ce" font-size="9">65</text>
+                            <circle cx="106" cy="175" r="4" fill="#3182ce"/>
+                            <text x="120" y="175" text-anchor="start" fill="#3182ce" font-size="9">67</text>
+                        </svg>
+                    </div>
+                </section>
+
+                <section id="sstf">
+                    <h3>SSTF (Shortest Seek Time First)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Select the request closest to current head position. Reduces total seek time but may cause starvation.</p>
+                    </div>
+
+                    <h4>Head Movement Sequence</h4>
+                    <p>53 -> 65 -> 67 -> 37 -> 14 -> 98 -> 122 -> 124 -> 183</p>
+
+                    <h4>Calculation</h4>
+                    <pre><code>|53-65| = 12
+|65-67| = 2
+|67-37| = 30
+|37-14| = 23
+|14-98| = 84
+|98-122| = 24
+|122-124| = 2
+|124-183| = 59
+
+Total Head Movement = 12 + 2 + 30 + 23 + 84 + 24 + 2 + 59 = 236 cylinders</code></pre>
+
+                    <div class="info-box warning">
+                        <div class="info-box-title">Starvation Risk</div>
+                        <p>SSTF can cause starvation for requests at the edges if many requests cluster in the middle of the disk.</p>
+                    </div>
+                </section>
+
+                <section id="scan">
+                    <h3>SCAN (Elevator Algorithm)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Head moves in one direction servicing requests until it reaches the end, then reverses direction. Like an elevator.</p>
+                    </div>
+
+                    <h4>Head Movement Sequence (moving toward 0 first)</h4>
+                    <p>53 -> 37 -> 14 -> 0 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183</p>
+
+                    <h4>Calculation</h4>
+                    <pre><code>|53-37| = 16
+|37-14| = 23
+|14-0| = 14
+|0-65| = 65
+|65-67| = 2
+|67-98| = 31
+|98-122| = 24
+|122-124| = 2
+|124-183| = 59
+
+Total Head Movement = 16 + 23 + 14 + 65 + 2 + 31 + 24 + 2 + 59 = 236 cylinders</code></pre>
+
+                    <div class="diagram-container">
+                        <div class="diagram-title">Figure: SCAN Disk Scheduling</div>
+                        <svg width="500" height="200" viewBox="0 0 500 200">
+                            <!-- Scale -->
+                            <line x1="40" y1="180" x2="480" y2="180" stroke="#1a365d" stroke-width="2"/>
+                            <text x="40" y="195" text-anchor="middle" fill="#4a5568" font-size="10">0</text>
+                            <text x="260" y="195" text-anchor="middle" fill="#4a5568" font-size="10">100</text>
+                            <text x="480" y="195" text-anchor="middle" fill="#4a5568" font-size="10">199</text>
+
+                            <!-- Head movement path -->
+                            <polyline points="93,20 82,40 51,60 40,80 104,100 106,120 137,140 171,155 173,165 244,175"
+                                      fill="none" stroke="#3182ce" stroke-width="2"/>
+
+                            <!-- Direction arrow -->
+                            <text x="70" y="30" fill="#4a5568" font-size="10">toward 0</text>
+                            <text x="150" y="110" fill="#4a5568" font-size="10">reverse</text>
+
+                            <!-- Points -->
+                            <circle cx="93" cy="20" r="4" fill="#1a365d"/>
+                            <text x="93" y="13" text-anchor="middle" fill="#1a365d" font-size="9">53</text>
+                            <circle cx="40" cy="80" r="4" fill="#dc2626"/>
+                            <text x="50" y="80" fill="#dc2626" font-size="9">0 (end)</text>
+                        </svg>
+                    </div>
+                </section>
+
+                <section id="cscan">
+                    <h3>C-SCAN (Circular SCAN)</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p>Like SCAN but when reaching one end, head moves to the other end without servicing requests, then continues in the same direction. Provides more uniform wait time.</p>
+                    </div>
+
+                    <h4>Head Movement Sequence (moving toward 199 first)</h4>
+                    <p>53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 199 -> 0 -> 14 -> 37</p>
+
+                    <h4>Calculation</h4>
+                    <pre><code>|53-65| = 12
+|65-67| = 2
+|67-98| = 31
+|98-122| = 24
+|122-124| = 2
+|124-183| = 59
+|183-199| = 16
+|199-0| = 199 (jump to start)
+|0-14| = 14
+|14-37| = 23
+
+Total Head Movement = 12 + 2 + 31 + 24 + 2 + 59 + 16 + 199 + 14 + 23 = 382 cylinders</code></pre>
+
+                    <p><strong>Note:</strong> The jump from 199 to 0 is often not counted (head returns quickly) - in that case, total = 183 cylinders.</p>
+                </section>
+
+                <section id="look">
+                    <h3>LOOK and C-LOOK</h3>
+
+                    <div class="info-box definition">
+                        <div class="info-box-title">Definition</div>
+                        <p><strong>LOOK</strong> is like SCAN but head reverses at the last request in each direction (not at disk ends). <strong>C-LOOK</strong> is like C-SCAN with same optimization.</p>
+                    </div>
+
+                    <h4>LOOK Example (starting toward 0)</h4>
+                    <p>53 -> 37 -> 14 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183</p>
+                    <p>Head stops at 14 (last request in that direction) instead of going to 0.</p>
+
+                    <h4>Calculation</h4>
+                    <pre><code>|53-37| = 16
+|37-14| = 23
+|14-65| = 51
+|65-67| = 2
+|67-98| = 31
+|98-122| = 24
+|122-124| = 2
+|124-183| = 59
+
+Total Head Movement = 16 + 23 + 51 + 2 + 31 + 24 + 2 + 59 = 208 cylinders</code></pre>
+                </section>
+
+                <h3>Algorithm Comparison</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Head Movement</th>
+                        <th>Starvation?</th>
+                        <th>Characteristics</th>
+                    </tr>
+                    <tr>
+                        <td>FCFS</td>
+                        <td>640</td>
+                        <td>No</td>
+                        <td>Fair but inefficient</td>
+                    </tr>
+                    <tr>
+                        <td>SSTF</td>
+                        <td>236</td>
+                        <td>Yes</td>
+                        <td>Better performance but unfair</td>
+                    </tr>
+                    <tr>
+                        <td>SCAN</td>
+                        <td>236</td>
+                        <td>No</td>
+                        <td>Good balance, uniform wait</td>
+                    </tr>
+                    <tr>
+                        <td>C-SCAN</td>
+                        <td>382 (or 183)</td>
+                        <td>No</td>
+                        <td>Most uniform wait time</td>
+                    </tr>
+                    <tr>
+                        <td>LOOK</td>
+                        <td>208</td>
+                        <td>No</td>
+                        <td>Better than SCAN</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="disk-examples">
+                <h2>Disk Scheduling Worked Examples</h2>
+
+                <h3>Example 1: Complete Comparison</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Request queue: 82, 170, 43, 140, 24, 16, 190. Current head position: 50. Disk cylinders: 0-199. Calculate total head movement for FCFS, SSTF, SCAN (toward 0), LOOK (toward 0).</p>
+                </div>
+
+                <h4>FCFS Solution</h4>
+                <p>Order: 50 → 82 → 170 → 43 → 140 → 24 → 16 → 190</p>
+                <pre><code>|50-82| + |82-170| + |170-43| + |43-140| + |140-24| + |24-16| + |16-190|
+= 32 + 88 + 127 + 97 + 116 + 8 + 174
+= 642 cylinders</code></pre>
+
+                <h4>SSTF Solution</h4>
+                <p>At each step, choose closest request:</p>
+                <ul>
+                    <li>From 50: Closest is 43 (distance 7)</li>
+                    <li>From 43: Closest is 24 (distance 19)</li>
+                    <li>From 24: Closest is 16 (distance 8)</li>
+                    <li>From 16: Closest is 82 (distance 66)</li>
+                    <li>From 82: Closest is 140 (distance 58)</li>
+                    <li>From 140: Closest is 170 (distance 30)</li>
+                    <li>From 170: Closest is 190 (distance 20)</li>
+                </ul>
+                <p>Order: 50 → 43 → 24 → 16 → 82 → 140 → 170 → 190</p>
+                <pre><code>7 + 19 + 8 + 66 + 58 + 30 + 20 = 208 cylinders</code></pre>
+
+                <h4>SCAN (toward 0) Solution</h4>
+                <p>Move toward 0, service requests, go to 0, reverse direction:</p>
+                <p>Order: 50 → 43 → 24 → 16 → 0 → 82 → 140 → 170 → 190</p>
+                <pre><code>|50-43| + |43-24| + |24-16| + |16-0| + |0-82| + |82-140| + |140-170| + |170-190|
+= 7 + 19 + 8 + 16 + 82 + 58 + 30 + 20
+= 240 cylinders</code></pre>
+
+                <h4>LOOK (toward 0) Solution</h4>
+                <p>Move toward 0, service requests, reverse at last request (16), continue:</p>
+                <p>Order: 50 → 43 → 24 → 16 → 82 → 140 → 170 → 190</p>
+                <pre><code>|50-43| + |43-24| + |24-16| + |16-82| + |82-140| + |140-170| + |170-190|
+= 7 + 19 + 8 + 66 + 58 + 30 + 20
+= 208 cylinders</code></pre>
+
+                <h4>Results Comparison</h4>
+                <table>
+                    <tr><th>Algorithm</th><th>Head Movement</th></tr>
+                    <tr><td>FCFS</td><td>642</td></tr>
+                    <tr><td>SSTF</td><td>208</td></tr>
+                    <tr><td>SCAN (toward 0)</td><td>240</td></tr>
+                    <tr><td>LOOK (toward 0)</td><td>208</td></tr>
+                </table>
+
+                <h3>Example 2: C-SCAN vs C-LOOK</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Same request queue: 82, 170, 43, 140, 24, 16, 190. Head at 50, moving toward 199. Calculate C-SCAN and C-LOOK.</p>
+                </div>
+
+                <h4>C-SCAN Solution</h4>
+                <p>Go toward 199, service requests, jump to 0, continue in same direction:</p>
+                <p>Order: 50 → 82 → 140 → 170 → 190 → 199 → 0 → 16 → 24 → 43</p>
+                <pre><code>|50-82| + |82-140| + |140-170| + |170-190| + |190-199| + |199-0| + |0-16| + |16-24| + |24-43|
+= 32 + 58 + 30 + 20 + 9 + 199 + 16 + 8 + 19
+= 391 cylinders (with jump counted)
+= 192 cylinders (without jump)</code></pre>
+
+                <h4>C-LOOK Solution</h4>
+                <p>Go toward 199, service requests, jump to lowest request, continue:</p>
+                <p>Order: 50 → 82 → 140 → 170 → 190 → 16 → 24 → 43</p>
+                <pre><code>|50-82| + |82-140| + |140-170| + |170-190| + |190-16| + |16-24| + |24-43|
+= 32 + 58 + 30 + 20 + 174 + 8 + 19
+= 341 cylinders (with jump counted)
+= 167 cylinders (without jump)</code></pre>
+
+                <h3>Example 3: Calculating Average Seek Time</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>If seek time = 0.5 ms per cylinder and we use LOOK algorithm with 208 cylinders of movement for 7 requests, what is the average seek time per request?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Total seek time = 208 * 0.5 = 104 ms</li>
+                    <li>Average seek time per request = 104 / 7 = <strong>14.86 ms</strong></li>
+                </ul>
+            </section>
+
+            <section id="raid">
+                <h2>RAID (Redundant Array of Independent Disks)</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>RAID</strong> is a technique that combines multiple physical disk drives into a single logical unit for improved performance, reliability, or both.</p>
+                </div>
+
+                <h3>RAID Levels</h3>
+                <table>
+                    <tr>
+                        <th>Level</th>
+                        <th>Description</th>
+                        <th>Redundancy</th>
+                        <th>Performance</th>
+                        <th>Capacity</th>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 0</strong></td>
+                        <td>Striping (data split across disks)</td>
+                        <td>None</td>
+                        <td>Best read/write</td>
+                        <td>100%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 1</strong></td>
+                        <td>Mirroring (exact copy)</td>
+                        <td>Full (1 disk can fail)</td>
+                        <td>Good read, normal write</td>
+                        <td>50%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 5</strong></td>
+                        <td>Striping with distributed parity</td>
+                        <td>1 disk can fail</td>
+                        <td>Good read, slow write</td>
+                        <td>(n-1)/n</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 6</strong></td>
+                        <td>Striping with double parity</td>
+                        <td>2 disks can fail</td>
+                        <td>Good read, slower write</td>
+                        <td>(n-2)/n</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RAID 10</strong></td>
+                        <td>Striped mirrors (RAID 1+0)</td>
+                        <td>1 disk per mirror</td>
+                        <td>Excellent</td>
+                        <td>50%</td>
+                    </tr>
+                </table>
+
+                <div class="diagram-container">
+                    <div class="diagram-title">Figure: RAID 0 (Striping) vs RAID 1 (Mirroring)</div>
+                    <svg width="500" height="180" viewBox="0 0 500 180">
+                        <!-- RAID 0 -->
+                        <text x="125" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">RAID 0 (Striping)</text>
+
+                        <rect x="50" y="40" width="50" height="30" fill="#3182ce"/>
+                        <text x="75" y="60" text-anchor="middle" fill="white" font-size="10">A1</text>
+                        <rect x="50" y="70" width="50" height="30" fill="#2c5282"/>
+                        <text x="75" y="90" text-anchor="middle" fill="white" font-size="10">A3</text>
+                        <rect x="50" y="100" width="50" height="30" fill="#3182ce"/>
+                        <text x="75" y="120" text-anchor="middle" fill="white" font-size="10">A5</text>
+                        <text x="75" y="145" text-anchor="middle" fill="#4a5568" font-size="10">Disk 1</text>
+
+                        <rect x="150" y="40" width="50" height="30" fill="#2c5282"/>
+                        <text x="175" y="60" text-anchor="middle" fill="white" font-size="10">A2</text>
+                        <rect x="150" y="70" width="50" height="30" fill="#3182ce"/>
+                        <text x="175" y="90" text-anchor="middle" fill="white" font-size="10">A4</text>
+                        <rect x="150" y="100" width="50" height="30" fill="#2c5282"/>
+                        <text x="175" y="120" text-anchor="middle" fill="white" font-size="10">A6</text>
+                        <text x="175" y="145" text-anchor="middle" fill="#4a5568" font-size="10">Disk 2</text>
+
+                        <!-- RAID 1 -->
+                        <text x="375" y="20" text-anchor="middle" fill="#1a365d" font-weight="bold">RAID 1 (Mirroring)</text>
+
+                        <rect x="300" y="40" width="50" height="30" fill="#3182ce"/>
+                        <text x="325" y="60" text-anchor="middle" fill="white" font-size="10">A1</text>
+                        <rect x="300" y="70" width="50" height="30" fill="#2c5282"/>
+                        <text x="325" y="90" text-anchor="middle" fill="white" font-size="10">A2</text>
+                        <rect x="300" y="100" width="50" height="30" fill="#3182ce"/>
+                        <text x="325" y="120" text-anchor="middle" fill="white" font-size="10">A3</text>
+                        <text x="325" y="145" text-anchor="middle" fill="#4a5568" font-size="10">Disk 1</text>
+
+                        <rect x="400" y="40" width="50" height="30" fill="#3182ce"/>
+                        <text x="425" y="60" text-anchor="middle" fill="white" font-size="10">A1</text>
+                        <rect x="400" y="70" width="50" height="30" fill="#2c5282"/>
+                        <text x="425" y="90" text-anchor="middle" fill="white" font-size="10">A2</text>
+                        <rect x="400" y="100" width="50" height="30" fill="#3182ce"/>
+                        <text x="425" y="120" text-anchor="middle" fill="white" font-size="10">A3</text>
+                        <text x="425" y="145" text-anchor="middle" fill="#4a5568" font-size="10">Disk 2 (copy)</text>
+                    </svg>
+                </div>
+
+                <h3>RAID Capacity Example</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>You have 5 disks of 1 TB each. Calculate usable capacity for RAID 0, RAID 1, RAID 5, and RAID 6.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <table>
+                    <tr><th>RAID Level</th><th>Formula</th><th>Usable Capacity</th></tr>
+                    <tr><td>RAID 0</td><td>n disks</td><td>5 * 1 TB = <strong>5 TB</strong></td></tr>
+                    <tr><td>RAID 1</td><td>n/2 (mirrored pairs)</td><td>5/2 = <strong>2 TB</strong> (1 disk unused or spare)</td></tr>
+                    <tr><td>RAID 5</td><td>(n-1) disks</td><td>(5-1) * 1 = <strong>4 TB</strong></td></tr>
+                    <tr><td>RAID 6</td><td>(n-2) disks</td><td>(5-2) * 1 = <strong>3 TB</strong></td></tr>
+                </table>
+            </section>
+
+            <section id="ssd">
+                <h2>SSD vs HDD</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p><strong>SSD (Solid State Drive)</strong> uses flash memory (NAND) with no moving parts, while <strong>HDD (Hard Disk Drive)</strong> uses magnetic platters and mechanical read/write heads.</p>
+                </div>
+
+                <h3>Comparison Table</h3>
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>HDD</th>
+                        <th>SSD</th>
+                    </tr>
+                    <tr>
+                        <td>Access Time</td>
+                        <td>5-10 ms</td>
+                        <td>0.1 ms</td>
+                    </tr>
+                    <tr>
+                        <td>Random Read</td>
+                        <td>~100 IOPS</td>
+                        <td>~100,000 IOPS</td>
+                    </tr>
+                    <tr>
+                        <td>Sequential Read</td>
+                        <td>100-200 MB/s</td>
+                        <td>500-7000 MB/s</td>
+                    </tr>
+                    <tr>
+                        <td>Power Consumption</td>
+                        <td>Higher</td>
+                        <td>Lower</td>
+                    </tr>
+                    <tr>
+                        <td>Durability</td>
+                        <td>Mechanical failure risk</td>
+                        <td>Limited write cycles (wear)</td>
+                    </tr>
+                    <tr>
+                        <td>Cost per GB</td>
+                        <td>Lower</td>
+                        <td>Higher</td>
+                    </tr>
+                    <tr>
+                        <td>Noise</td>
+                        <td>Mechanical noise</td>
+                        <td>Silent</td>
+                    </tr>
+                </table>
+
+                <h3>SSD Scheduling Considerations</h3>
+                <ul>
+                    <li><strong>No seek time:</strong> Traditional disk scheduling (SCAN, SSTF) less relevant</li>
+                    <li><strong>Wear leveling:</strong> OS/firmware distributes writes evenly across cells</li>
+                    <li><strong>TRIM command:</strong> Informs SSD which blocks are no longer in use</li>
+                    <li><strong>Over-provisioning:</strong> Extra capacity for wear leveling and garbage collection</li>
+                </ul>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Key Insight</div>
+                    <p>With SSDs, seek time is essentially eliminated. The I/O scheduler focus shifts from minimizing head movement to maximizing parallelism and minimizing write amplification.</p>
+                </div>
+            </section>
+
+            <!-- FILE SYSTEMS SECTION -->
+            <section id="file-concept">
+                <h2>File Concept</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>file</strong> is a named collection of related information stored on secondary storage. It is the smallest unit of storage visible to the user.</p>
+                </div>
+
+                <h3>File Attributes</h3>
+                <table>
+                    <tr>
+                        <th>Attribute</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Name</strong></td>
+                        <td>Human-readable identifier</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Identifier</strong></td>
+                        <td>Unique tag (inode number in Unix)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Type</strong></td>
+                        <td>File type (text, binary, executable)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Location</strong></td>
+                        <td>Pointer to file location on device</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Size</strong></td>
+                        <td>Current size in bytes/blocks</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Protection</strong></td>
+                        <td>Access control information</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Timestamps</strong></td>
+                        <td>Creation, modification, access times</td>
+                    </tr>
+                </table>
+
+                <h3>File Operations</h3>
+                <ul>
+                    <li><strong>Create:</strong> Allocate space, create directory entry</li>
+                    <li><strong>Open:</strong> Load metadata into memory</li>
+                    <li><strong>Read/Write:</strong> Transfer data</li>
+                    <li><strong>Seek:</strong> Reposition file pointer</li>
+                    <li><strong>Close:</strong> Release resources</li>
+                    <li><strong>Delete:</strong> Release space, remove directory entry</li>
+                </ul>
+            </section>
+
+            <section id="file-organization">
+                <h2>File Organization</h2>
+
+                <p>How records within a file are organized:</p>
+
+                <table>
+                    <tr>
+                        <th>Organization</th>
+                        <th>Description</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Sequential</strong></td>
+                        <td>Records stored in order; access in sequence</td>
+                        <td>Batch processing, tape files</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Direct (Random)</strong></td>
+                        <td>Direct access to any record by address</td>
+                        <td>Databases, fast lookup</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Indexed</strong></td>
+                        <td>Index points to record locations</td>
+                        <td>Large databases</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Indexed Sequential</strong></td>
+                        <td>Sequential with index for faster search</td>
+                        <td>ISAM files</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="file-access">
+                <h2>File Access Mechanisms</h2>
+
+                <h3>Sequential Access</h3>
+                <ul>
+                    <li>Read/write from current position</li>
+                    <li>Pointer advances automatically</li>
+                    <li>Rewind to start possible</li>
+                </ul>
+
+                <h3>Direct (Random) Access</h3>
+                <ul>
+                    <li>Access any block directly</li>
+                    <li>File viewed as numbered sequence of blocks</li>
+                    <li>read(block_n), write(block_n)</li>
+                </ul>
+
+                <h3>Indexed Access</h3>
+                <ul>
+                    <li>Index contains pointers to blocks</li>
+                    <li>Search index to find record</li>
+                    <li>Multiple levels of indexing possible</li>
+                </ul>
+            </section>
+
+            <section id="directories">
+                <h2>File Directories</h2>
+
+                <div class="info-box definition">
+                    <div class="info-box-title">Definition</div>
+                    <p>A <strong>directory</strong> is a special file that contains entries for files and other directories, providing a way to organize the file namespace.</p>
+                </div>
+
+                <h3>Directory Structures</h3>
+
+                <h4>1. Single-Level Directory</h4>
+                <ul>
+                    <li>All files in one directory</li>
+                    <li>Simple but limited (name conflicts)</li>
+                </ul>
+
+                <h4>2. Two-Level Directory</h4>
+                <ul>
+                    <li>Separate directory for each user</li>
+                    <li>Isolates users but no grouping</li>
+                </ul>
+
+                <h4>3. Tree-Structured Directory</h4>
+                <ul>
+                    <li>Hierarchical structure</li>
+                    <li>Directories can contain subdirectories</li>
+                    <li>Most common modern approach</li>
+                </ul>
+
+                <h4>4. Acyclic-Graph Directory</h4>
+                <ul>
+                    <li>Allows sharing via links</li>
+                    <li>No cycles (hard links, symbolic links)</li>
+                </ul>
+
+                <h3>Path Names</h3>
+                <ul>
+                    <li><strong>Absolute path:</strong> From root (e.g., /home/user/file.txt)</li>
+                    <li><strong>Relative path:</strong> From current directory (e.g., ./file.txt)</li>
+                </ul>
+            </section>
+
+            <section id="file-sharing">
+                <h2>File Sharing</h2>
+
+                <h3>Multi-User Sharing</h3>
+                <ul>
+                    <li>Owner and group permissions</li>
+                    <li>Access control lists (ACLs)</li>
+                    <li>User IDs and Group IDs</li>
+                </ul>
+
+                <h3>Remote File Sharing</h3>
+                <ul>
+                    <li>Distributed file systems (NFS, CIFS)</li>
+                    <li>Client-server model</li>
+                    <li>Caching for performance</li>
+                </ul>
+
+                <h3>Consistency Semantics</h3>
+                <table>
+                    <tr>
+                        <th>Model</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Unix Semantics</strong></td>
+                        <td>Writes visible immediately to all</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Session Semantics</strong></td>
+                        <td>Changes visible on close</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Immutable Semantics</strong></td>
+                        <td>Once created, files cannot be modified</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="implementation">
+                <h2>File System Implementation</h2>
+
+                <h3>Allocation Methods</h3>
+
+                <h4>1. Contiguous Allocation</h4>
+                <ul>
+                    <li>Each file occupies contiguous disk blocks</li>
+                    <li>Fast sequential and direct access</li>
+                    <li>Suffers from external fragmentation</li>
+                </ul>
+
+                <h4>2. Linked Allocation</h4>
+                <ul>
+                    <li>Each block contains pointer to next block</li>
+                    <li>No external fragmentation</li>
+                    <li>Slow random access, pointer overhead</li>
+                </ul>
+
+                <h4>3. Indexed Allocation</h4>
+                <ul>
+                    <li>Index block contains pointers to all data blocks</li>
+                    <li>Supports direct access</li>
+                    <li>Overhead for small files</li>
+                </ul>
+
+                <h3>Unix Inode Structure</h3>
+                <p>Combines direct, indirect, double indirect, and triple indirect pointers for flexible file sizes.</p>
+
+                <table>
+                    <tr>
+                        <th>Pointer Type</th>
+                        <th>Count</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>Direct</td>
+                        <td>12</td>
+                        <td>Point directly to data blocks</td>
+                    </tr>
+                    <tr>
+                        <td>Single Indirect</td>
+                        <td>1</td>
+                        <td>Points to block of pointers</td>
+                    </tr>
+                    <tr>
+                        <td>Double Indirect</td>
+                        <td>1</td>
+                        <td>Points to block of single indirect</td>
+                    </tr>
+                    <tr>
+                        <td>Triple Indirect</td>
+                        <td>1</td>
+                        <td>Points to block of double indirect</td>
+                    </tr>
+                </table>
+
+                <h3>Free Space Management</h3>
+                <ul>
+                    <li><strong>Bit Vector (Bitmap):</strong> 1 bit per block (0=free, 1=used)</li>
+                    <li><strong>Linked List:</strong> Link all free blocks together</li>
+                    <li><strong>Grouping:</strong> Store addresses of free blocks in first free block</li>
+                    <li><strong>Counting:</strong> Store first free block and count of contiguous free blocks</li>
+                </ul>
+            </section>
+
+            <section id="allocation-examples">
+                <h2>File Allocation Worked Examples</h2>
+
+                <h3>Example 1: Unix Inode File Size Calculation</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A Unix inode has 12 direct pointers, 1 single indirect, 1 double indirect, and 1 triple indirect. Block size = 4 KB, pointer size = 4 bytes. Calculate the maximum file size.</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Pointers per block = 4096 / 4 = 1024 pointers</li>
+                    <li>Direct: 12 * 4 KB = <strong>48 KB</strong></li>
+                    <li>Single Indirect: 1024 * 4 KB = <strong>4 MB</strong></li>
+                    <li>Double Indirect: 1024 * 1024 * 4 KB = <strong>4 GB</strong></li>
+                    <li>Triple Indirect: 1024 * 1024 * 1024 * 4 KB = <strong>4 TB</strong></li>
+                    <li>Maximum file size = 48 KB + 4 MB + 4 GB + 4 TB ≈ <strong>4 TB</strong></li>
+                </ul>
+
+                <h3>Example 2: Contiguous Allocation</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A file needs 5 blocks. Available contiguous regions: [3-7], [12-14], [20-26]. Can the file be stored? In which region?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Region [3-7]: 5 blocks available (7-3+1=5). YES</li>
+                    <li>Region [12-14]: 3 blocks available. NO</li>
+                    <li>Region [20-26]: 7 blocks available. YES</li>
+                </ul>
+                <p>File can be stored in region [3-7] (First Fit) or [20-26] (Worst Fit).</p>
+
+                <div class="info-box warning">
+                    <div class="info-box-title">Contiguous Allocation Problem</div>
+                    <p>If file grows to 8 blocks, neither current region fits! External fragmentation or file relocation needed.</p>
+                </div>
+
+                <h3>Example 3: Linked Allocation</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A file uses linked allocation with blocks: 9 → 16 → 1 → 10 → 25. Block size = 512 bytes, pointer = 4 bytes. What is the data capacity?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Data per block = 512 - 4 = 508 bytes</li>
+                    <li>5 blocks used</li>
+                    <li>Total data = 5 * 508 = <strong>2540 bytes</strong></li>
+                </ul>
+
+                <h3>Example 4: FAT (File Allocation Table)</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>Given this FAT, trace the file starting at block 5:</p>
+                    <table>
+                        <tr><th>Block</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+                        <tr><th>Next</th><td>-</td><td>7</td><td>-</td><td>6</td><td>-</td><td>1</td><td>EOF</td><td>3</td></tr>
+                    </table>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <p>Starting at block 5:</p>
+                <ul>
+                    <li>Block 5 → points to 1</li>
+                    <li>Block 1 → points to 7</li>
+                    <li>Block 7 → points to 3</li>
+                    <li>Block 3 → points to 6</li>
+                    <li>Block 6 → EOF</li>
+                </ul>
+                <p>File blocks in order: <strong>5 → 1 → 7 → 3 → 6</strong></p>
+
+                <h3>Example 5: Bitmap Free Space Management</h3>
+                <div class="info-box definition">
+                    <div class="info-box-title">Problem</div>
+                    <p>A 16 GB disk has 4 KB blocks. How large is the bitmap for free space management?</p>
+                </div>
+
+                <p><strong>Solution:</strong></p>
+                <ul>
+                    <li>Total blocks = 16 GB / 4 KB = 16 * 2^30 / 4 * 2^10 = 4 * 2^20 = 4,194,304 blocks</li>
+                    <li>Bitmap size = 4,194,304 bits = 4,194,304 / 8 bytes = 524,288 bytes = <strong>512 KB</strong></li>
+                </ul>
+
+                <h3>Allocation Method Comparison</h3>
+                <table>
+                    <tr>
+                        <th>Method</th>
+                        <th>Sequential Access</th>
+                        <th>Random Access</th>
+                        <th>Space Efficiency</th>
+                        <th>Issue</th>
+                    </tr>
+                    <tr>
+                        <td>Contiguous</td>
+                        <td>Excellent</td>
+                        <td>Excellent</td>
+                        <td>Poor (fragmentation)</td>
+                        <td>External fragmentation, file growth</td>
+                    </tr>
+                    <tr>
+                        <td>Linked</td>
+                        <td>Poor</td>
+                        <td>Very Poor</td>
+                        <td>Good</td>
+                        <td>Pointer overhead, no direct access</td>
+                    </tr>
+                    <tr>
+                        <td>FAT</td>
+                        <td>Good</td>
+                        <td>Moderate</td>
+                        <td>Good</td>
+                        <td>FAT table size for large disks</td>
+                    </tr>
+                    <tr>
+                        <td>Indexed</td>
+                        <td>Good</td>
+                        <td>Good</td>
+                        <td>Good</td>
+                        <td>Index block overhead for small files</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="protection">
+                <h2>File System Protection and Security</h2>
+
+                <h3>Access Control</h3>
+
+                <h4>Unix Permissions</h4>
+                <p>Three categories: Owner, Group, Others</p>
+                <p>Three permissions: Read (r), Write (w), Execute (x)</p>
+
+                <pre><code>-rwxr-xr-- 1 user group 4096 Jan 15 10:30 file.txt
+ |||
+ ||| Owner: rwx (read, write, execute)
+ ||| Group: r-x (read, execute)
+ ||| Others: r-- (read only)</code></pre>
+
+                <h4>Access Control Lists (ACLs)</h4>
+                <ul>
+                    <li>More flexible than Unix permissions</li>
+                    <li>Specify permissions for individual users</li>
+                    <li>Common in Windows NTFS</li>
+                </ul>
+
+                <h3>Security Threats</h3>
+                <ul>
+                    <li><strong>Unauthorized access:</strong> Reading/modifying files without permission</li>
+                    <li><strong>Integrity violations:</strong> Corrupting or deleting files</li>
+                    <li><strong>Availability attacks:</strong> Denial of service</li>
+                </ul>
+
+                <h3>Security Mechanisms</h3>
+                <ul>
+                    <li><strong>Authentication:</strong> Verify user identity (passwords, biometrics)</li>
+                    <li><strong>Authorization:</strong> Check permissions before access</li>
+                    <li><strong>Auditing:</strong> Log file access for review</li>
+                    <li><strong>Encryption:</strong> Protect data confidentiality</li>
+                </ul>
+            </section>
+
+            <section id="summary" class="exam-section">
+                <h2>Unit V Summary</h2>
+
+                <h3>Key Formulas</h3>
+                <div class="formula">
+                    Disk Access Time = Seek Time + Rotational Latency + Transfer Time
+                </div>
+                <div class="formula">
+                    Total Head Movement = Sum of |current - next| for all requests
+                </div>
+                <div class="formula">
+                    Average Rotational Latency = (1/2) * (60/RPM) seconds
+                </div>
+                <div class="formula">
+                    RAID 5 Capacity = (n-1) * smallest disk size
+                </div>
+                <div class="formula">
+                    RAID 6 Capacity = (n-2) * smallest disk size
+                </div>
+                <div class="formula">
+                    Bitmap Size = Total Blocks / 8 bytes
+                </div>
+                <div class="formula">
+                    Max File Size (Indexed) = (Direct + Indirect + Double Indirect + Triple Indirect) * Block Size
+                </div>
+
+                <h3>Key Definitions</h3>
+                <ul>
+                    <li><strong>Seek Time:</strong> Time to move head to track</li>
+                    <li><strong>Rotational Latency:</strong> Time for sector to rotate under head</li>
+                    <li><strong>DMA:</strong> Direct data transfer without CPU intervention</li>
+                    <li><strong>Inode:</strong> Unix file metadata structure with direct and indirect pointers</li>
+                    <li><strong>FAT:</strong> File Allocation Table - linked list in a separate table</li>
+                    <li><strong>Striping:</strong> Spreading data across multiple disks (RAID 0)</li>
+                    <li><strong>Mirroring:</strong> Keeping identical copies on multiple disks (RAID 1)</li>
+                    <li><strong>Parity:</strong> Error detection/correction data distributed across disks (RAID 5/6)</li>
+                    <li><strong>TRIM:</strong> SSD command to inform which blocks are no longer in use</li>
+                    <li><strong>Spooling:</strong> Buffering output for slow devices</li>
+                </ul>
+
+                <h3>Algorithm Summary Table</h3>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Description</th>
+                        <th>Goes to Disk Ends?</th>
+                        <th>Starvation?</th>
+                    </tr>
+                    <tr>
+                        <td>FCFS</td>
+                        <td>First Come First Served</td>
+                        <td>N/A</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>SSTF</td>
+                        <td>Shortest Seek Time First</td>
+                        <td>N/A</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td>SCAN</td>
+                        <td>Elevator (sweep and reverse)</td>
+                        <td>Yes</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>C-SCAN</td>
+                        <td>Circular SCAN (one direction only)</td>
+                        <td>Yes</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>LOOK</td>
+                        <td>SCAN without going to ends</td>
+                        <td>No</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td>C-LOOK</td>
+                        <td>C-SCAN without going to ends</td>
+                        <td>No</td>
+                        <td>No</td>
+                    </tr>
+                </table>
+
+                <h3>Frequently Asked Exam Questions</h3>
+                <div class="exam-question">
+                    <strong>Q1:</strong> Compare FCFS, SSTF, SCAN, and C-SCAN disk scheduling algorithms with numerical example. [10-12 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q2:</strong> Explain different RAID levels (0, 1, 5, 6, 10) with their advantages and disadvantages. [8-10 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q3:</strong> Explain file allocation methods: contiguous, linked, and indexed. Compare their performance. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q4:</strong> Describe different directory structures (single-level, two-level, tree, acyclic graph) with diagrams. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q5:</strong> Explain I/O methods: programmed I/O, interrupt-driven I/O, and DMA. When is each used? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q6:</strong> Explain LOOK and C-LOOK algorithms. How do they differ from SCAN and C-SCAN? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q7:</strong> Calculate maximum file size using Unix inode structure with given block and pointer sizes. [6-8 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q8:</strong> Explain buffering types: single, double, and circular buffering. Why is buffering needed? [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q9:</strong> Compare the components of disk access time. Which dominates and why? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q10:</strong> Explain free space management techniques: bitmap, linked list, grouping, counting. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q11:</strong> Describe Unix file permissions. Interpret permission strings like "-rwxr-xr--". [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q12:</strong> Calculate RAID capacity for different levels given number and size of disks. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q13:</strong> Explain FAT (File Allocation Table). Trace file blocks given a FAT table. [5-6 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q14:</strong> Compare SSD and HDD. How does SSD affect disk scheduling algorithms? [4-5 marks]
+                </div>
+                <div class="exam-question">
+                    <strong>Q15:</strong> Describe file consistency semantics: Unix, session, and immutable semantics. [4-5 marks]
+                </div>
+
+                <h3>Common Student Mistakes</h3>
+                <ul>
+                    <li>Forgetting that SCAN/C-SCAN go to disk ends, while LOOK/C-LOOK stop at last request</li>
+                    <li>Not ordering requests properly for SSTF (must always pick the closest at each step)</li>
+                    <li>Confusing RAID 0 (striping, no redundancy) with RAID 1 (mirroring, full redundancy)</li>
+                    <li>Miscounting head movement - use absolute difference |current - next|</li>
+                    <li>Forgetting to include initial head position in disk scheduling calculations</li>
+                    <li>Confusing direction in SCAN/C-SCAN (must specify whether moving toward 0 or toward max)</li>
+                    <li>In C-SCAN, forgetting that after reaching the end, head jumps back WITHOUT servicing requests</li>
+                    <li>Calculating inode file size wrong - forgetting to multiply pointers per block for indirect levels</li>
+                    <li>Confusing contiguous allocation (external fragmentation) with paging (internal fragmentation)</li>
+                    <li>Forgetting pointer overhead in linked allocation reduces actual data capacity</li>
+                    <li>Not including the jump back in C-SCAN total movement (some professors count it, some don't)</li>
+                    <li>Confusing file organization (sequential, direct, indexed) with file allocation (contiguous, linked, indexed)</li>
+                    <li>Forgetting that SSTF can cause starvation for requests at disk edges</li>
+                    <li>In RAID 5/6, forgetting that parity is distributed (not on a dedicated disk)</li>
+                    <li>Calculating bitmap size in bits instead of bytes</li>
+                </ul>
+
+                <div class="summary-box">
+                    <h3>If You Remember Only 5 Things...</h3>
+                    <ol>
+                        <li><strong>Seek time dominates:</strong> Disk scheduling algorithms minimize head movement to reduce seek time</li>
+                        <li><strong>SSTF:</strong> Shortest seek first - efficient but can cause starvation</li>
+                        <li><strong>SCAN/LOOK:</strong> Elevator algorithms - fair, efficient, no starvation; LOOK is better (doesn't go to disk ends)</li>
+                        <li><strong>RAID:</strong> 0=stripe (fast, no redundancy), 1=mirror (50% capacity), 5=distributed parity (good balance)</li>
+                        <li><strong>File allocation:</strong> Contiguous (fast but fragmentation), Linked (flexible but slow access), Indexed (balanced, overhead for small files)</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="unit-nav">
+                <a href="unit4.html">Previous: Unit IV - Memory Management</a>
+                <a href="index.html">Back to Home</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
