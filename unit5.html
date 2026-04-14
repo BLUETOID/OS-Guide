@@ -58,6 +58,7 @@
             </div>
             <div class="sidebar-section">
                 <ul>
+                    <li><a href="#exam-addon">Exam Add-on</a></li>
                     <li><a href="#summary">Unit Summary</a></li>
                 </ul>
             </div>
@@ -1200,6 +1201,24 @@ Total Head Movement = 16 + 23 + 51 + 2 + 31 + 24 + 2 + 59 = 208 cylinders</code>
                     <li><strong>Auditing:</strong> Log file access for review</li>
                     <li><strong>Encryption:</strong> Protect data confidentiality</li>
                 </ul>
+            </section>
+
+            <section id="exam-addon">
+                <h2>Exam Add-on: I/O Optimization Through Caching</h2>
+
+                <h3>Definition</h3>
+                <p><strong>I/O caching</strong> stores frequently used or predicted data in faster memory so disk/device requests are reduced and average access latency decreases.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>Read-ahead improves sequential performance by prefetching upcoming blocks.</li>
+                    <li>Write-back caching improves throughput by batching writes.</li>
+                    <li>Replacement policies (LRU/LFU) affect cache hit ratio.</li>
+                    <li>Combined use of caching and disk scheduling improves overall I/O performance.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>If a process reads a large file sequentially, read-ahead loads next blocks before request time, so the next read is often served from cache instead of waiting for disk seek and rotation.</p>
             </section>
 
             <section id="summary" class="exam-section">

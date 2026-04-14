@@ -59,10 +59,14 @@
                     <li><a href="#deadlock-detection">Detection</a></li>
                     <li><a href="#deadlock-recovery">Recovery</a></li>
                     <li><a href="#deadlock-examples">Deadlock Examples</a></li>
+                    <li><a href="#synchronization-bridge">Synchronization Bridge</a></li>
+                    <li class="sub-item"><a href="#producer-consumer-bridge">Producer-Consumer</a></li>
+                    <li class="sub-item"><a href="#dining-philosopher-bridge">Dining Philosopher</a></li>
                 </ul>
             </div>
             <div class="sidebar-section">
                 <ul>
+                    <li><a href="#exam-addon">Exam Add-on</a></li>
                     <li><a href="#summary">Unit Summary</a></li>
                 </ul>
             </div>
@@ -1990,6 +1994,87 @@
                         <td>Simple (enforce order)</td>
                     </tr>
                 </table>
+            </section>
+
+            <section id="synchronization-bridge">
+                <h2>Synchronization (Bridge Topic)</h2>
+
+                <h3>Definition</h3>
+                <p><strong>Process synchronization</strong> is the coordination of concurrent processes so shared data remains correct and race conditions are avoided.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>Critical section must satisfy mutual exclusion.</li>
+                    <li>Correct solutions also satisfy progress and bounded waiting.</li>
+                    <li>Common tools: mutex lock, semaphore, monitor, condition variable.</li>
+                    <li>Busy waiting wastes CPU; blocking primitives are preferred.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>If two processes increment the same counter without synchronization, a lost update may occur. Using a mutex around the increment ensures correct final count.</p>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Detailed Reading</div>
+                    <p>Complete synchronization theory and algorithms are available in <a href="unit2.html#critical-section">Unit II - Critical Section and Synchronization</a>.</p>
+                </div>
+            </section>
+
+            <section id="producer-consumer-bridge">
+                <h2>Producer-Consumer Problem (Bridge Topic)</h2>
+
+                <h3>Definition</h3>
+                <p>The Producer-Consumer problem models synchronization between processes that produce items and processes that consume items from a shared bounded buffer.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>Use <strong>empty</strong> semaphore to count free slots.</li>
+                    <li>Use <strong>full</strong> semaphore to count filled slots.</li>
+                    <li>Use <strong>mutex</strong> semaphore to protect critical section on buffer.</li>
+                    <li>Correct order is important to prevent deadlock: wait(empty/full) before wait(mutex).</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>For buffer size 3: empty = 3, full = 0, mutex = 1. After one producer operation, values become empty = 2 and full = 1, showing one item is available to consume.</p>
+            </section>
+
+            <section id="dining-philosopher-bridge">
+                <h2>Dining Philosopher Problem (Bridge Topic)</h2>
+
+                <h3>Definition</h3>
+                <p>The Dining Philosopher problem is a classic synchronization model where each philosopher needs two chopsticks, demonstrating deadlock and starvation risks.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>Naive approach can deadlock when all philosophers pick one chopstick first.</li>
+                    <li>Deadlock-free approaches include resource ordering and limiting to 4 philosophers at a time.</li>
+                    <li>Semaphore and monitor-based implementations are common in exams.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>Resource ordering method: each philosopher picks lower-numbered chopstick first, then higher-numbered. This breaks circular wait, so deadlock does not occur.</p>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Detailed Reading</div>
+                    <p>Complete explanation and semaphore-based solutions are in <a href="unit2.html#dining-philosophers">Unit II - Dining Philosophers</a>.</p>
+                </div>
+            </section>
+
+            <section id="exam-addon">
+                <h2>Exam Add-on: Scheduling Performance Trade-offs</h2>
+
+                <h3>Definition</h3>
+                <p><strong>Scheduling trade-off</strong> means one algorithm cannot optimize all performance goals simultaneously, so OS chooses balance based on workload type.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>Short time quantum improves response time but increases context-switch overhead.</li>
+                    <li>Long time quantum improves throughput for CPU-bound jobs but hurts interactivity.</li>
+                    <li>SJF minimizes average waiting time but can starve long jobs.</li>
+                    <li>Round Robin improves fairness and responsiveness for time-sharing systems.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>With quantum 2 ms, interactive tasks feel smooth but frequent switching occurs. With quantum 20 ms, switching cost drops but interactive response becomes slower.</p>
             </section>
 
             <section id="summary" class="exam-section">

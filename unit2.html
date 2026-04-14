@@ -51,6 +51,8 @@
                     <li class="sub-item"><a href="#sleeping-barber">Sleeping Barber</a></li>
                     <li><a href="#ipc">Inter-Process Communication</a></li>
                     <li><a href="#examples">Worked Examples</a></li>
+                    <li><a href="#scheduling-bridge">CPU Scheduling Bridge</a></li>
+                    <li><a href="#exam-addon">Exam Add-on</a></li>
                     <li><a href="#summary">Unit Summary</a></li>
                 </ul>
             </div>
@@ -2050,6 +2052,70 @@ signal(full);</code></pre>
                     <tr><td>7</td><td>flag[1]=F, exits loop, enters CS</td><td>-</td><td>T</td><td>F</td><td>0</td></tr>
                 </table>
                 <p>P1 enters first because turn=0 was the last write (P1's courtesy to P0 was overwritten by P0's courtesy to P1).</p>
+            </section>
+
+            <section id="scheduling-bridge">
+                <h2>CPU Scheduling Algorithms (Bridge Topic)</h2>
+
+                <h3>Definition</h3>
+                <p><strong>CPU Scheduling</strong> is the OS mechanism that decides which process in the ready queue gets CPU time next. It is essential for fairness and efficient CPU utilization.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li><strong>FCFS:</strong> Runs in arrival order; simple but can cause convoy effect.</li>
+                    <li><strong>SJF/SRTF:</strong> Prioritizes shorter jobs; reduces average waiting time.</li>
+                    <li><strong>Priority:</strong> Higher-priority process executes first; aging is used to reduce starvation.</li>
+                    <li><strong>Round Robin:</strong> Uses time quantum and preemption; good for interactive systems.</li>
+                    <li><strong>Evaluation Criteria:</strong> Waiting time, turnaround time, response time, throughput, CPU utilization.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>Assume all arrive at time 0: P1 (BT=5), P2 (BT=3), P3 (BT=1).</p>
+                <table>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Order</th>
+                        <th>Exam Insight</th>
+                    </tr>
+                    <tr>
+                        <td>FCFS</td>
+                        <td>P1 -> P2 -> P3</td>
+                        <td>Long job at front increases waiting for short jobs.</td>
+                    </tr>
+                    <tr>
+                        <td>SJF</td>
+                        <td>P3 -> P2 -> P1</td>
+                        <td>Usually gives lower average waiting time.</td>
+                    </tr>
+                    <tr>
+                        <td>RR (q = 2)</td>
+                        <td>P1 -> P2 -> P3 -> P1 -> P2 -> P1</td>
+                        <td>Improves responsiveness by sharing CPU slices.</td>
+                    </tr>
+                </table>
+
+                <div class="info-box tip">
+                    <div class="info-box-title">Detailed Reading</div>
+                    <p>For full derivations, Gantt charts, and numerical problems, refer to <a href="unit3.html#algorithms">Unit III - Scheduling Algorithms</a>.</p>
+                </div>
+            </section>
+
+            <section id="exam-addon">
+                <h2>Exam Add-on: Liveness Properties in Concurrency</h2>
+
+                <h3>Definition</h3>
+                <p><strong>Liveness properties</strong> ensure that concurrent processes continue making progress and no valid process waits forever for critical resources.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li><strong>Progress:</strong> If CS is free, one waiting process should be selected without unnecessary delay.</li>
+                    <li><strong>Bounded Waiting:</strong> A process should enter CS within finite attempts.</li>
+                    <li>Good synchronization prevents deadlock, starvation, and livelock.</li>
+                    <li>Priority inversion can be handled using priority inheritance.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>If low-priority process L holds a lock needed by high-priority process H, medium-priority processes can delay H indirectly. Priority inheritance boosts L temporarily so it can release the lock quickly.</p>
             </section>
 
             <section id="summary" class="exam-section">

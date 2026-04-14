@@ -50,6 +50,7 @@
                     <li><a href="#working-set">Working Set Model</a></li>
                     <li><a href="#cache">Cache Memory</a></li>
                     <li><a href="#locality">Locality of Reference</a></li>
+                    <li><a href="#exam-addon">Exam Add-on</a></li>
                     <li><a href="#summary">Unit Summary</a></li>
                 </ul>
             </div>
@@ -1626,6 +1627,24 @@
                     <li>Makes demand paging practical (working set fits in memory)</li>
                     <li>Basis for prediction in prefetching</li>
                 </ul>
+            </section>
+
+            <section id="exam-addon">
+                <h2>Exam Add-on: TLB and Address Translation Performance</h2>
+
+                <h3>Definition</h3>
+                <p><strong>TLB (Translation Lookaside Buffer)</strong> is a small high-speed cache that stores recent page table entries to speed up virtual-to-physical address translation.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>On TLB hit, translation is fast; on miss, OS or hardware performs page table lookup.</li>
+                    <li>Higher TLB hit ratio directly lowers effective access time (EAT).</li>
+                    <li>Context switch can reduce hit ratio if TLB entries are flushed.</li>
+                    <li>Locality of reference improves TLB efficiency.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>For hit ratio 95%, TLB access 10 ns, memory access 100 ns: EAT = 0.95 x 110 + 0.05 x 210 = 115 ns, which is much better than frequent misses.</p>
             </section>
 
             <section id="summary" class="exam-section">

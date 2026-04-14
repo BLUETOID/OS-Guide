@@ -48,6 +48,7 @@
                     <li class="sub-item"><a href="#reentrant">Reentrant Kernels</a></li>
                     <li class="sub-item"><a href="#kernel-comparison">Monolithic vs Microkernel</a></li>
                     <li><a href="#examples">Worked Examples</a></li>
+                    <li><a href="#exam-addon">Exam Add-on</a></li>
                     <li><a href="#summary">Unit Summary</a></li>
                 </ul>
             </div>
@@ -1516,6 +1517,24 @@
                     <li><strong>Updatability:</strong> Can update individual services without restarting entire system.</li>
                 </ul>
                 <p>The performance overhead of IPC is acceptable given the critical nature of the application.</p>
+            </section>
+
+            <section id="exam-addon">
+                <h2>Exam Add-on: Mode Switching and Privilege Levels</h2>
+
+                <h3>Definition</h3>
+                <p><strong>Mode switching</strong> is the transition between user mode and kernel mode. User mode runs application code with limited privileges, while kernel mode runs OS code with full hardware access.</p>
+
+                <h3>Key Points</h3>
+                <ul>
+                    <li>System calls, interrupts, and exceptions trigger mode switches.</li>
+                    <li>Kernel mode is required for privileged operations like I/O control and memory mapping.</li>
+                    <li>Mode switching improves protection by isolating user programs from direct hardware access.</li>
+                    <li>Too many mode switches increase overhead and can reduce performance.</li>
+                </ul>
+
+                <h3>Example</h3>
+                <p>When a program calls <code>read()</code>, CPU switches to kernel mode, the OS validates file permissions and performs I/O, then returns to user mode with the result.</p>
             </section>
 
             <section id="summary" class="exam-section">

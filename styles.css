@@ -392,6 +392,99 @@ tr:hover {
     color: var(--primary-color);
 }
 
+/* Exam Prep Page */
+.exam-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-light);
+    margin-top: -0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.exam-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.exam-meta span {
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-light);
+    color: var(--text-light);
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.qa-list {
+    margin-top: 1rem;
+}
+
+.qa-item {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: white;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+
+.qa-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.9rem 1rem;
+    background-color: var(--bg-light);
+    border-left: 4px solid var(--accent-color);
+}
+
+.qa-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.qa-item[open] summary {
+    background-color: #eef5fc;
+}
+
+.qa-question {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.marks-badge {
+    font-size: 0.8rem;
+    color: white;
+    background-color: var(--primary-color);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    white-space: nowrap;
+}
+
+.qa-content {
+    padding: 1rem 1.2rem 1.2rem;
+}
+
+.qa-content h4 {
+    margin-top: 0.5rem;
+}
+
+.qa-content p,
+.qa-content ul,
+.qa-content ol {
+    margin-bottom: 0.75rem;
+}
+
+.exam-note {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    padding: 1rem 1.25rem;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 1.5rem;
+}
+
 /* Summary Box */
 .summary-box {
     background-color: #fef3c7;
@@ -482,6 +575,12 @@ tr:hover {
 
     th, td {
         padding: 0.5rem;
+    }
+
+    .qa-item summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
     }
 }
 
