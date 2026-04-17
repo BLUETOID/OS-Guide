@@ -476,6 +476,24 @@ tr:hover {
     margin-bottom: 0.75rem;
 }
 
+.answer-depth-note {
+    margin-top: 0.9rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid #d6e4f2;
+    border-left: 4px solid var(--accent-color);
+    background-color: #f4f8fd;
+    border-radius: 0 6px 6px 0;
+}
+
+.answer-depth-note ul {
+    margin-top: 0.45rem;
+    margin-bottom: 0.45rem;
+}
+
+.answer-depth-note li {
+    margin-bottom: 0.3rem;
+}
+
 .exam-note {
     background-color: var(--bg-light);
     border: 1px solid var(--border-color);

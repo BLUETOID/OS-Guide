@@ -339,6 +339,342 @@
             });
         }
 
+        const unitContext = {
+            unit1: "OS fundamentals, kernel services, and architecture choices",
+            unit2: "process coordination, synchronization, and concurrent execution",
+            unit3: "CPU scheduling strategies, fairness, and deadlock control",
+            unit4: "address translation, virtual memory behavior, and page management",
+            unit5: "I/O optimization, disk scheduling, and file system reliability"
+        };
+
+        const questionFocusByType = {
+            long: "write introduction, mechanism, analysis/example, and a concise conclusion",
+            numerical: "show formula/logic, substitutions, unit checks, and interpreted final result"
+        };
+
+        const shortQuestionExpansionMap = {
+            define: [
+                "In your answer, write a clear definition, mention two key characteristics, and include one practical operating-system use case.",
+                "Also state why this concept is important in OS design and add one brief real-system example.",
+                "Along with the definition, include two exam-relevant points that show its practical purpose in computer systems."
+            ],
+            compare: [
+                "In your answer, mention at least two points of difference and one practical trade-off seen in real operating systems.",
+                "Also identify one advantage of each side and mention when each is preferred in practice.",
+                "Present a concise comparison with one performance or reliability impact for both approaches."
+            ],
+            list: [
+                "After listing, briefly explain why these points are important for system performance or correctness.",
+                "Also add one line that connects the listed items to real OS behavior in exams or applications.",
+                "Include a short note on which listed point is most critical and why."
+            ],
+            explain: [
+                "In your answer, explain the core idea in 2-3 lines and include one simple illustrative scenario.",
+                "Also mention the key mechanism and one common use-case where this concept is applied.",
+                "Along with explanation, state one limitation or challenge students should remember for exams."
+            ],
+            analyze: [
+                "Also include one reason for its importance and one practical issue or limitation related to implementation.",
+                "In your answer, connect the concept with one real scheduling, memory, or I/O impact.",
+                "Add one concise justification showing how this concept improves efficiency, fairness, or reliability."
+            ],
+            default: [
+                "In your answer, include a brief concept explanation, two key points, and one practical example.",
+                "Also connect your response with one real-world operating-system scenario.",
+                "Write your answer with a definition-style opening and one application-focused closing line."
+            ]
+        };
+
+        const unitShortQuestionExpansionMap = {
+            unit1: {
+                define: [
+                    "Also relate it to one operating-system objective such as convenience, efficiency, or protection.",
+                    "In your answer, connect this concept with one kernel service or system-call level use case."
+                ],
+                compare: [
+                    "Also state one architecture-level trade-off, such as performance versus modularity.",
+                    "In your answer, mention which approach is preferred in modern desktop or embedded systems and why."
+                ],
+                list: [
+                    "Also indicate which listed function is most critical during program execution and why.",
+                    "In your answer, briefly connect the listed points with OS resource-management responsibilities."
+                ],
+                explain: [
+                    "Also include one short workflow showing how user request reaches kernel service.",
+                    "In your answer, mention one practical system-level effect on responsiveness or reliability."
+                ],
+                analyze: [
+                    "Also justify how this concept improves operating-system efficiency or correctness.",
+                    "In your answer, include one limitation observed in real OS implementations."
+                ],
+                default: [
+                    "Also connect your response to one OS-type or kernel-design example from Unit I.",
+                    "In your answer, include one practical reason this topic is frequently asked in exams."
+                ]
+            },
+            unit2: {
+                define: [
+                    "Also mention how this concept prevents race conditions or inconsistent shared-data updates.",
+                    "In your answer, relate it to process state transitions, PCB, or synchronization control."
+                ],
+                compare: [
+                    "Also state which method is safer under high process concurrency and why.",
+                    "In your answer, mention one difference in overhead, blocking behavior, or fairness."
+                ],
+                list: [
+                    "Also identify which listed item is essential for mutual exclusion in practical systems.",
+                    "In your answer, briefly link the listed points to IPC or semaphore-based coordination."
+                ],
+                explain: [
+                    "Also add one small concurrent-process scenario showing lock, wait, or signal behavior.",
+                    "In your answer, mention what failure can occur if this mechanism is not used properly."
+                ],
+                analyze: [
+                    "Also evaluate one risk such as deadlock, starvation, or busy waiting.",
+                    "In your answer, include one concise condition related to mutual exclusion, progress, or bounded waiting."
+                ],
+                default: [
+                    "Also connect your response with one producer-consumer, readers-writers, or dining-philosopher context.",
+                    "In your answer, include one kernel-level synchronization implication."
+                ]
+            },
+            unit3: {
+                define: [
+                    "Also relate this definition to scheduling fairness, waiting time, or deadlock safety.",
+                    "In your answer, include one quick scheduler/deadlock example from Unit III."
+                ],
+                compare: [
+                    "Also state one performance trade-off such as response time versus context-switch overhead.",
+                    "In your answer, mention which approach better prevents starvation or unsafe allocation."
+                ],
+                list: [
+                    "Also indicate which listed condition or metric has highest practical impact and why.",
+                    "In your answer, briefly connect listed points with scheduling criteria or Coffman conditions."
+                ],
+                explain: [
+                    "Also add one short run-time scenario using FCFS, RR, or safe-sequence logic.",
+                    "In your answer, include one limitation students commonly miss in exams."
+                ],
+                analyze: [
+                    "Also comment on effect on throughput, turnaround, response, or resource utilization.",
+                    "In your answer, include one way OS avoids starvation or deadlock in this context."
+                ],
+                default: [
+                    "Also connect your answer with one CPU-scheduling or deadlock-control decision used in practice.",
+                    "In your answer, include one safety or fairness implication."
+                ]
+            },
+            unit4: {
+                define: [
+                    "Also mention how this concept supports virtual memory efficiency or protection.",
+                    "In your answer, connect the term with one page-table, TLB, or fault-handling detail."
+                ],
+                compare: [
+                    "Also state one fragmentation or translation-overhead difference between the two approaches.",
+                    "In your answer, mention which option is preferred when memory pressure increases."
+                ],
+                list: [
+                    "Also indicate which listed step most directly reduces page-fault overhead.",
+                    "In your answer, briefly connect listed points with locality or working-set behavior."
+                ],
+                explain: [
+                    "Also add one concise memory-reference scenario that shows translation or replacement behavior.",
+                    "In your answer, include one practical effect on CPU utilization when faults increase."
+                ],
+                analyze: [
+                    "Also comment on impact on effective access time, fault rate, or thrashing risk.",
+                    "In your answer, include one reason locality strongly affects this mechanism."
+                ],
+                default: [
+                    "Also connect your answer with one paging, segmentation, or page-replacement exam context.",
+                    "In your answer, include one memory-performance implication."
+                ]
+            },
+            unit5: {
+                define: [
+                    "Also relate this concept to one disk-I/O or file-system reliability requirement.",
+                    "In your answer, include one practical example involving DMA, RAID, or buffering."
+                ],
+                compare: [
+                    "Also state one trade-off in seek time, fairness, throughput, or fault tolerance.",
+                    "In your answer, mention which method is preferred for performance-heavy workloads and why."
+                ],
+                list: [
+                    "Also identify which listed item most improves storage performance or consistency.",
+                    "In your answer, briefly connect listed points with disk scheduling or file allocation."
+                ],
+                explain: [
+                    "Also add one short I/O workflow showing controller, interrupt, or transfer behavior.",
+                    "In your answer, include one practical limitation such as fragmentation or queue latency."
+                ],
+                analyze: [
+                    "Also comment on effect on access time, throughput, or data safety.",
+                    "In your answer, include one reason this method is chosen in real storage systems."
+                ],
+                default: [
+                    "Also connect your response with one disk-scheduling, RAID, or inode-management case.",
+                    "In your answer, include one storage-system design implication."
+                ]
+            }
+        };
+
+        function computeStableHash(text) {
+            let hash = 0;
+            for (let i = 0; i < text.length; i += 1) {
+                hash = (hash * 31 + text.charCodeAt(i)) % 2147483647;
+            }
+            return Math.abs(hash);
+        }
+
+        function detectShortQuestionIntent(question) {
+            const q = question.toLowerCase();
+
+            if (/\b(compare|differentiate|difference|vs\.?|versus)\b/.test(q)) {
+                return "compare";
+            }
+            if (/\b(list|name|give examples?|state)\b/.test(q)) {
+                return "list";
+            }
+            if (/\b(define|what is|what are)\b/.test(q)) {
+                return "define";
+            }
+            if (/\b(explain|describe|discuss|classify)\b/.test(q)) {
+                return "explain";
+            }
+            if (/\b(why|how|impact|required|controlled|needed)\b/.test(q)) {
+                return "analyze";
+            }
+
+            return "default";
+        }
+
+        function getUnitAwareShortSuffix(question, unitId, intent) {
+            const baseList = shortQuestionExpansionMap[intent] || shortQuestionExpansionMap.default;
+            const unitMap = unitShortQuestionExpansionMap[unitId] || {};
+            const unitList = unitMap[intent] || unitMap.default || [];
+            const combinedList = [...unitList, ...baseList];
+            const seed = `${unitId}|${intent}|${question}`;
+            return combinedList[computeStableHash(seed) % combinedList.length];
+        }
+
+        function expandShortQuestionForExam(question, unitId) {
+            if (/\(Exam Focus:/i.test(question) || /In your answer,|Also\s+\w+/i.test(question)) {
+                return question;
+            }
+
+            const intent = detectShortQuestionIntent(question);
+            const suffix = getUnitAwareShortSuffix(question, unitId, intent);
+
+            const trimmed = question.trim();
+            const endsWithQuestion = trimmed.endsWith("?");
+            if (endsWithQuestion) {
+                return `${trimmed} ${suffix}`;
+            }
+            if (trimmed.endsWith(".")) {
+                return `${trimmed} ${suffix}`;
+            }
+            return `${trimmed}. ${suffix}`;
+        }
+
+        function topicFromQuestion(question) {
+            return question
+                .replace(/\(Exam Focus:[^)]+\)\s*$/i, "")
+                .replace(/\([^)]*\)/g, "")
+                .replace(/\?+$/g, "")
+                .trim();
+        }
+
+        function expandQuestionForExam(question, section, unitId) {
+            if (section === "short") {
+                return expandShortQuestionForExam(question, unitId);
+            }
+            if (/\(Exam Focus:/i.test(question)) {
+                return question;
+            }
+            return `${question} (Exam Focus: ${questionFocusByType[section]})`;
+        }
+
+        function toStructuredHtml(answer, section) {
+            const trimmed = answer.trim();
+            const hasHtml = /<\/?[a-z][\s\S]*>/i.test(trimmed);
+
+            if (hasHtml) {
+                return trimmed;
+            }
+
+            const normalized = trimmed.replace(/\r?\n/g, " ").replace(/\s+/g, " ");
+            const parts = normalized.split(". ").map(part => part.trim()).filter(Boolean);
+            const first = parts[0] || normalized;
+            const firstSentence = first.endsWith(".") ? first : `${first}.`;
+            const rest = parts.slice(1).join(". ");
+
+            if (section === "short") {
+                return `${
+                    `<strong>Definition:</strong> ${firstSentence}` +
+                    (rest ? `<br><strong>Explanation:</strong> ${rest}` : "")
+                }`;
+            }
+
+            if (section === "numerical") {
+                return `${
+                    `<strong>Given/Approach:</strong> ${firstSentence}` +
+                    (rest ? `<br><strong>Steps:</strong> ${rest}` : "")
+                }`;
+            }
+
+            return `${
+                `<strong>Introduction:</strong> ${firstSentence}` +
+                (rest ? `<br><strong>Detailed Explanation:</strong> ${rest}` : "")
+            }`;
+        }
+
+        function buildDepthBlock(question, section, unitId) {
+            const unitScope = unitContext[unitId] || "operating system concepts";
+            const topic = topicFromQuestion(question);
+
+            if (section === "short") {
+                return `<div class="answer-depth-note"><strong>Detailed Explanation:</strong> In ${unitScope}, <em>${topic}</em> is expected as a concept-plus-use answer, so mention what it is, how it works in one line, and why it matters in real OS behavior.<br><strong>Exam-Oriented Example:</strong> Add one practical case from Linux/Windows (process handling, memory allocation, I/O control, or scheduling) to make the answer complete.<br><strong>Conclusion Line:</strong> End with one takeaway sentence linking the concept to system efficiency or correctness.</div>`;
+            }
+
+            if (section === "long") {
+                return `<div class="answer-depth-note"><strong>Extended Discussion:</strong> For <em>${topic}</em>, connect definition with internal workflow, design trade-offs, and where the method is preferred in practice.<br><strong>Coverage Checklist:</strong><ul><li>Write mechanism in ordered steps with proper technical terms.</li><li>Add at least one comparison, limitation, or edge case.</li><li>Finish with a concise conclusion focused on exam relevance.</li></ul><strong>Scoring Tip:</strong> Use small headings and keywords so the evaluator can identify structure quickly.</div>`;
+            }
+
+            return `<div class="answer-depth-note"><strong>Interpretation:</strong> For <em>${topic}</em>, do not stop at arithmetic; explain what the final value means for throughput, latency, memory pressure, or fairness.<br><strong>Verification Checklist:</strong><ul><li>Keep units consistent (ns/us/ms, KB/MB, pages/frames, cylinders).</li><li>Show substitutions before the final numeric result.</li><li>State one sentence of performance implication after final answer.</li></ul><strong>Common Mistake:</strong> Avoid skipping conversion steps, because unit errors directly reduce marks.</div>`;
+        }
+
+        function expandExamDepth(data) {
+            return data.map(unit => ({
+                ...unit,
+                short: unit.short.map(item => {
+                    const formattedAnswer = toStructuredHtml(item.a, "short");
+                    return {
+                        ...item,
+                        q: expandQuestionForExam(item.q, "short", unit.id),
+                        a: formattedAnswer
+                    };
+                }),
+                long: unit.long.map(item => {
+                    const formattedAnswer = toStructuredHtml(item.a, "long");
+                    const depthBlock = /answer-depth-note/.test(formattedAnswer) ? "" : buildDepthBlock(item.q, "long", unit.id);
+                    return {
+                        ...item,
+                        q: expandQuestionForExam(item.q, "long", unit.id),
+                        a: `${formattedAnswer}${depthBlock}`
+                    };
+                }),
+                numerical: unit.numerical.map(item => {
+                    const formattedAnswer = toStructuredHtml(item.a, "numerical");
+                    const depthBlock = /answer-depth-note/.test(formattedAnswer) ? "" : buildDepthBlock(item.q, "numerical", unit.id);
+                    return {
+                        ...item,
+                        q: expandQuestionForExam(item.q, "numerical", unit.id),
+                        a: `${formattedAnswer}${depthBlock}`
+                    };
+                })
+            }));
+        }
+
         function enhanceExamDataWithWritingGuide(data) {
             const writingGuide = `<div class="exam-note"><strong>10-Mark Writing Structure:</strong><ul><li>Start with a 2-3 line introduction and definition.</li><li>Draw diagram/formula wherever applicable.</li><li>Explain mechanism in ordered steps with clear headings.</li><li>Add one relevant example or mini-case.</li><li>End with concise conclusion and key exam takeaway.</li></ul></div>`;
 
@@ -388,7 +724,8 @@
 
         const container = document.getElementById("unitwise-container");
         const mergedData = mergeExamDataWithSupplements(examData);
-        const enrichedData = enhanceExamDataWithWritingGuide(mergedData);
+        const expandedData = expandExamDepth(mergedData);
+        const enrichedData = enhanceExamDataWithWritingGuide(expandedData);
         container.innerHTML = enrichedData.map(renderUnit).join("");
     </script>
 
