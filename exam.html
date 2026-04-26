@@ -2641,6 +2641,20 @@ signal(S) {
     </div>
 
     <script>
+        const canUseServiceWorker =
+            'serviceWorker' in navigator &&
+            (window.location.protocol === 'https:' ||
+                window.location.hostname === 'localhost' ||
+                window.location.hostname === '127.0.0.1');
+
+        if (canUseServiceWorker) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+                    console.error('Service worker registration failed:', error);
+                });
+            });
+        }
+
         // Toggle individual answer
         function toggleAnswer(headerElement) {
             const answerDiv = headerElement.nextElementSibling;

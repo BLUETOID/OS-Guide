@@ -1,5 +1,20 @@
 // OS Study Guide - JavaScript
 
+// Register service worker so the study guide can open offline after first load.
+const canUseServiceWorker =
+    'serviceWorker' in navigator &&
+    (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+
+if (canUseServiceWorker) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+            console.error('Service worker registration failed:', error);
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     // Highlight current section in sidebar
     const observerOptions = {
